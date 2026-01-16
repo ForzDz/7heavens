@@ -156,3 +156,5 @@ Ces 3 valeurs doivent être ajoutées dans Netlify → Environment variables.
 
 **C'est tout !** 🎉 Votre formulaire enverra maintenant les emails directement à `7.heaven.bistro@gmail.com` **GRATUITEMENT** !
 
+
+
