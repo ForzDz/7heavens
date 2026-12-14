@@ -1,7 +1,8 @@
 import { motion } from "framer-motion";
 import { useInView } from "framer-motion";
 import { useRef } from "react";
-import dishesVariety from "@/assets/dishes-variety.webp";
+import { sitePhotos } from "virtual:photos";
+import ResponsiveImage from "./ResponsiveImage";
 
 const AboutSection = () => {
   const ref = useRef(null);
@@ -27,12 +28,11 @@ const AboutSection = () => {
             className="absolute inset-0 z-0 h-full w-full lg:relative lg:h-auto lg:w-auto"
           >
             <div className="relative h-full lg:rounded-3xl lg:overflow-hidden lg:shadow-2xl">
-              <img
-                src={dishesVariety}
+              <ResponsiveImage
+                photo={sitePhotos.histoire}
+                sizes="(min-width: 1024px) 50vw, 100vw"
                 alt="Nos plats signature"
                 className="w-full h-full lg:aspect-[4/5] object-cover"
-                loading="lazy"
-                decoding="async"
               />
               <div className="lg:absolute lg:inset-0 lg:bg-gradient-to-t lg:from-foreground/20 lg:to-transparent" />
             </div>

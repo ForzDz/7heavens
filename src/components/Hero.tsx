@@ -1,15 +1,17 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import restaurantInterior from "@/assets/restaurant-interior.webp";
+import { sitePhotos } from "virtual:photos";
 import ItalianFlagBar from "./ItalianFlagBar";
+import ResponsiveImage from "./ResponsiveImage";
 
 const Hero = () => {
   return (
     <section className="relative h-screen min-h-[600px] sm:min-h-[700px] flex items-center justify-center overflow-hidden">
       {/* Background Image */}
       <div className="absolute inset-0">
-        <img
-          src={restaurantInterior}
+        <ResponsiveImage
+          priority
+          photo={sitePhotos.accueil}
           alt="7 Heavens Restaurant Interior"
           className="w-full h-full object-cover"
         />

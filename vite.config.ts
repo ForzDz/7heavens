@@ -1,7 +1,10 @@
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
+import photos from "./plugins/photos";
+import { heroByRoute, sitePhotoNames } from "./src/config/photos";
 import { site } from "./src/config/site";
+import { menu } from "./src/data/menu";
 
 /** Remplace les %SITE_…% de index.html par les valeurs de src/config/site.ts. */
 const siteHtmlPlaceholders = (): Plugin => {
@@ -24,7 +27,11 @@ export default defineConfig({
     host: "::",
     port: 8080,
   },
-  plugins: [react(), siteHtmlPlaceholders()],
+  plugins: [
+    react(),
+    siteHtmlPlaceholders(),
+    photos({ menuIds: menu.map(({ id }) => id), siteNames: [...sitePhotoNames], heroByRoute }),
+  ],
   build: {
     minify: 'terser',
     rollupOptions: {

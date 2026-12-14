@@ -3,19 +3,11 @@
  *
  * - L'ordre des catégories ici = l'ordre des boutons sur /menu.
  * - `id` : identifiant technique stable (ne pas le traduire ni le changer à la légère).
+ *   C'est aussi le nom de la photo : `photos/menu/<id>.jpg` (voir README).
  * - `price` : en dinars, nombre entier (affiché "1500 DA" par formatPrice).
- * - `image` : photo d'illustration de la catégorie (facultative).
+ *
+ * Ce fichier est aussi lu par vite.config.ts : ne rien importer ici.
  */
-import cotelettesAgneau from "@/assets/cotelettes-agneau.webp";
-import image12 from "@/assets/12.webp";
-import stracciatella from "@/assets/stracciatella.webp";
-import image11 from "@/assets/11.webp";
-import raviolisBeef from "@/assets/raviolis-beef.webp";
-import burger from "@/assets/burger.webp";
-import boissonsChaudes from "@/assets/boisson-chaudes.webp";
-import boissonsFraiches from "@/assets/boissons-fraiches.webp";
-import sandwich from "@/assets/sandwich.webp";
-import risottoPestoBurrata from "@/assets/risotto-pesto-burrata.webp";
 
 export interface MenuItem {
   name: string;
@@ -30,15 +22,13 @@ export interface MenuSubcategory {
 }
 
 export interface MenuCategory {
-  /** Identifiant stable (slug), utilisé comme clé. */
+  /** Identifiant stable (slug), utilisé comme clé et comme nom de photo. */
   id: string;
   /** Nom affiché. */
   title: string;
   /** Emoji affiché sur le bouton et dans le titre. */
   icon: string;
-  /** Photo d'illustration de la catégorie. */
-  image?: string;
-  /** "contain" pour les visuels à ne pas recadrer (affiches, détourés). Défaut : "cover". */
+  /** Cadrage de la photo. "contain" pour les visuels à ne pas recadrer (affiches, détourés). Défaut : "cover". */
   imageFit?: "cover" | "contain";
   /** Précision affichée à côté du titre (ex. types de pâtes). */
   note?: string;
@@ -58,7 +48,6 @@ export const menu: MenuCategory[] = [
     id: "plats",
     title: "Plats",
     icon: "🍖",
-    image: cotelettesAgneau,
     items: [
       { name: "Filet de bœuf", description: "Filet de bœuf tendre, cuisson au choix", price: 3500 },
       { name: "Lamb chops", description: "Côtelettes d'agneau, mashed potatoes", price: 2800 },
@@ -77,7 +66,6 @@ export const menu: MenuCategory[] = [
     id: "pates",
     title: "Pâtes",
     icon: "🍝",
-    image: image12,
     note: "Spaghetti – Tagliatelles – Penne – Linguine",
     items: [
       { name: "Pâtes bolognaises", description: "Sauce bolognaise maison, parmesan", price: 1400 },
@@ -97,7 +85,6 @@ export const menu: MenuCategory[] = [
     id: "entrees",
     title: "Entrées",
     icon: "🥗",
-    image: stracciatella,
     items: [
       { name: "César", description: "Laitue, tomates cerises, croûtons, fromage, œufs, poulet", price: 1000 },
       { name: "Burrata", description: "Burrata, tomates cerises, fruits de saison, pesto", price: 1800 },
@@ -112,7 +99,6 @@ export const menu: MenuCategory[] = [
     id: "bruschetta",
     title: "Bruschetta",
     icon: "🍞",
-    image: image11,
     items: [
       { name: "Avocats champignons", description: "Avocat crémeux, champignons sautés, herbes fraîches", price: 1600 },
       { name: "Feta au fruit", description: "Feta émiettée, fruits de saison, miel", price: 1300 },
@@ -123,7 +109,6 @@ export const menu: MenuCategory[] = [
     id: "raviolis",
     title: "Raviolis",
     icon: "🥟",
-    image: raviolisBeef,
     items: [
       { name: "Poulet sauce champignon", description: "Raviolis farcis au poulet, sauce aux champignons", price: 1000 },
       { name: "Bœuf sauce crémeuse", description: "Raviolis au bœuf, sauce crémeuse onctueuse", price: 1200 },
@@ -134,7 +119,6 @@ export const menu: MenuCategory[] = [
     id: "risotto",
     title: "Risotto",
     icon: "🍚",
-    image: risottoPestoBurrata,
     items: [
       { name: "Risotto au poulet", description: "Risotto crémeux, poulet grillé, parmesan", price: 1500 },
       { name: "Risotto aux crevettes", description: "Crevettes sautées, ail, persil", price: 1700 },
@@ -146,7 +130,6 @@ export const menu: MenuCategory[] = [
     id: "sandwich",
     title: "Sandwich",
     icon: "🥪",
-    image: sandwich,
     imageFit: "contain",
     items: [
       { name: "Philly cheese steak", description: "Viande hachée 120g, fromage gouda, champignons, laitue, tomate", price: 1000 },
@@ -161,7 +144,6 @@ export const menu: MenuCategory[] = [
     id: "burger",
     title: "Burger",
     icon: "🍔",
-    image: burger,
     imageFit: "contain",
     items: [
       { name: "Buffalo chicken", description: "Poulet pané, gouda, sauce tartare, salade, tomate", price: 700 },
@@ -176,7 +158,6 @@ export const menu: MenuCategory[] = [
     id: "boissons-chaudes",
     title: "Boissons Chaudes",
     icon: "☕",
-    image: boissonsChaudes,
     imageFit: "contain",
     splitLabel: true,
     gridGapBefore: true,
@@ -212,7 +193,6 @@ export const menu: MenuCategory[] = [
     id: "boissons-fraiches",
     title: "Boissons Fraîches",
     icon: "🍹",
-    image: boissonsFraiches,
     imageFit: "contain",
     splitLabel: true,
     items: [],

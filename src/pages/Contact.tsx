@@ -4,7 +4,8 @@ import { MapPin, Phone, Mail, Clock, MessageCircle, Instagram, Facebook, CheckCi
 import { useToast } from "@/hooks/use-toast";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import interior3 from "@/assets/interior-3.webp";
+import { sitePhotos } from "virtual:photos";
+import ResponsiveImage from "@/components/ResponsiveImage";
 import TikTokIcon from "@/components/icons/TikTokIcon";
 import { site } from "@/config/site";
 import { whatsappSendUrl } from "@/lib/whatsapp";
@@ -170,8 +171,9 @@ const Contact = () => {
       {/* Hero Section */}
       <section className="relative pt-24 sm:pt-32 pb-16 sm:pb-20 text-primary-foreground">
         <div className="absolute inset-0">
-          <img
-            src={interior3}
+          <ResponsiveImage
+            priority
+            photo={sitePhotos.contact}
             alt="Intérieur du restaurant"
             className="w-full h-full object-cover"
           />

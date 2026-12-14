@@ -7,7 +7,8 @@ import { useToast } from "@/hooks/use-toast";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Calendar } from "@/components/ui/calendar";
-import interior4 from "@/assets/interior-4.webp";
+import { sitePhotos } from "virtual:photos";
+import ResponsiveImage from "@/components/ResponsiveImage";
 import { site } from "@/config/site";
 import { whatsappSendUrl } from "@/lib/whatsapp";
 
@@ -87,8 +88,9 @@ const Reservation = () => {
       {/* Hero Section */}
       <section className="relative pt-40 sm:pt-64 pb-28 sm:pb-40 overflow-hidden">
         <div className="absolute inset-0">
-          <img
-            src={interior4}
+          <ResponsiveImage
+            priority
+            photo={sitePhotos.reservation}
             alt="Intérieur du restaurant"
             className="w-full h-full object-cover"
           />

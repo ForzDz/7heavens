@@ -7,9 +7,10 @@ import Footer from "@/components/Footer";
 import ItalianFlagBar from "@/components/ItalianFlagBar";
 import { menu, formatPrice, type MenuCategory, type MenuItem } from "@/data/menu";
 
-import interior1 from "@/assets/interior-1.webp";
+import { menuPhotos, sitePhotos } from "virtual:photos";
+import ResponsiveImage from "@/components/ResponsiveImage";
 
-// La carte (plats, prix, images) se modifie dans src/data/menu.ts.
+// La carte (plats, prix) se modifie dans src/data/menu.ts, les photos dans photos/menu.
 
 const MenuItemCard = ({ item }: { item: MenuItem }) => {
   const ref = useRef(null);
@@ -109,8 +110,9 @@ const Menu = () => {
       {/* Hero Section */}
       <section className="relative pt-24 sm:pt-32 pb-16 sm:pb-24 text-white">
         <div className="absolute inset-0">
-          <img
-            src={interior1}
+          <ResponsiveImage
+            priority
+            photo={sitePhotos.menu}
             alt="Intérieur du restaurant"
             className="w-full h-full object-cover"
           />
@@ -190,7 +192,9 @@ const Menu = () => {
               exit={{ opacity: 0, y: -20 }}
               transition={{ duration: 0.3 }}
             >
-              {filteredMenu.map((category) => (
+              {filteredMenu.map((category) => {
+                const photo = menuPhotos[category.id];
+                return (
                 <div key={category.id} className="mb-12 sm:mb-16 last:mb-0">
                   <motion.div
                     initial={{ opacity: 0, x: -30 }}
@@ -214,18 +218,19 @@ const Menu = () => {
                   </motion.div>
 
                     {/* Image d'échantillon de la catégorie */}
-                  {category.image && (
+                  {photo && (
                     <motion.div
                       initial={{ opacity: 0, y: 20 }}
                       whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: true }}
                       transition={{ duration: 0.6 }}
                       className="mb-8 sm:mb-12 rounded-2xl overflow-hidden shadow-2xl cursor-pointer group"
-                      onClick={() => setSelectedImage(category.image ?? null)}
+                      onClick={() => setSelectedImage(photo.src)}
                     >
                       <div className="relative w-full h-64 sm:h-80 md:h-96 overflow-hidden bg-neutral-900/50">
-                        <img
-                          src={category.image}
+                        <ResponsiveImage
+                          photo={photo}
+                          sizes="(min-width: 1280px) 1216px, 100vw"
                           alt={category.title}
                           className={`w-full h-full transition-transform duration-700 group-hover:scale-105 ${category.imageFit === "contain" ? "object-contain" : "object-cover"}`}
                         />
@@ -264,7 +269,8 @@ const Menu = () => {
                     ))}
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </motion.div>
           </AnimatePresence>
         </div>
