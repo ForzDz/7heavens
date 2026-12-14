@@ -1,0 +1,245 @@
+# Audit complet — Site vitrine 7 Heavens
+
+> Audit réalisé le 14/12/2026 sur `main` @ `678207d`, en **lecture seule** (aucun fichier du projet modifié à part la création de ce document).
+> Stack : React 18 + Vite 5 + Tailwind 3 + shadcn/ui (base Lovable), déployé sur Netlify depuis `main`.
+
+## Résumé (5 lignes)
+
+1. Le site **build, se déploie et fonctionne** (build OK, TypeScript OK même en mode strict), mais **`npm run lint` échoue** (10 erreurs) et `npm audit` remonte 26 vulnérabilités, presque toutes liées aux outils de build.
+2. **Sur mobile, /menu a un vrai bug d'usage** : la barre de catégories « sticky » ne reste pas collée en haut (cassée par `overflow-x-hidden`), et elle prend de toute façon 240 px (30 % de l'écran).
+3. **Le poids est le problème n°1** : 19,6 Mo d'images non redimensionnées (jusqu'à 1920×2560 / 892 Ko), aucun `srcset`, et un cache Netlify `max-age=0` sur des assets pourtant hashés → 1,8 Mo pour la home (LCP mobile mesuré à 8,4 s) et 2,2 Mo pour les 12 premières photos de la galerie, en 4G.
+4. **Les données sont dispersées et mélangées à l'UI** : menu et prix codés en dur dans `Menu.tsx`, téléphone ×11, adresse et horaires **incohérents** d'une page à l'autre, et un SEO cassé (domaine canonique inexistant, og:image et favicon hébergés chez Lovable, description qui parle de « pizzas » absentes de la carte).
+5. Environ 75 % du code UI et des dépendances est mort (héritage Lovable/shadcn). Un nettoyage, l'extraction des données et un pipeline d'images rendraient la refonte du contenu simple et sûre, sans backend.
+
+---
+
+## Résultats des commandes
+
+| Commande | Résultat |
+|---|---|
+| `npm run build` | ✅ OK en 27,6 s. JS : `index` 265 Ko (75 Ko gzip) + `vendor` 160 Ko (52 Ko) + `ui` 146 Ko (47 Ko). CSS 85 Ko (14 Ko). **`dist/` = 20 Mo, dont 76 images (19 Mo)** |
+| `npm run lint` | ❌ **17 problèmes (10 erreurs, 7 warnings)** : `Galerie.tsx` (2× `any`, 4× `no-case-declarations`), `Contact.tsx:35` (`no-case-declarations`), `tailwind.config.ts:117` (`require`), `ui/command.tsx`, `ui/textarea.tsx`, + 7 warnings `react-refresh` dans `ui/` |
+| `tsc --noEmit -p tsconfig.app.json` | ✅ 0 erreur. Toujours 0 avec `--strict --noImplicitAny --strictNullChecks` forcés (bonne nouvelle : le passage en strict est gratuit) |
+| `tsc --noEmit -p tsconfig.node.json` | ✅ 0 erreur |
+| `npm audit` | ⚠️ 26 vulnérabilités (1 critique, 18 hautes, 7 modérées). En `--omit=dev` : 15. Seule celle de **`react-router-dom` 6.30.1** (`@remix-run/router`) concerne le code exécuté chez le visiteur ; le reste touche les outils de build (cross-spawn, rollup, vite, postcss, sharp…) ou des paquets inutilisés (zod) |
+| Lighthouse mobile | ✅ **Mesuré à l'étape 0** via PageSpeed Insights sur la production (`7heavens.netlify.app`) : voir « Référence Lighthouse » plus bas |
+
+**Site en production** : **trois** projets Netlify sont liés à ce dépôt (`7-heavens`, `7heavens`, `7heave`) et se déploient depuis `main`. `7heavens.netlify.app` et `7-heavens.netlify.app` servent le même build (Netlify Forms activé sur `7-heavens`). **Le QR code pointe vers `https://7-heavens.netlify.app/menu`**, qui devient l'URL canonique. `/menu` répond 200 sur les deux. **Aucun domaine personnalisé.** `7heavens.dz` n'existe pas (NXDOMAIN).
+
+---
+
+## Vérification de la première analyse
+
+| # | Point | Verdict | Détail |
+|---|---|---|---|
+| 1 | canonical / og:url / twitter:url → `https://7heavens.dz` inexistant | ✅ **Confirmé** | Le DNS renvoie NXDOMAIN. Google reçoit un canonical vers un domaine mort. `index.html:15,27,32` |
+| 2 | favicon et og:image hébergés sur le stockage Lovable | ✅ **Confirmé**, avec 2 compléments | Les URL répondent encore (200), mais rien ne garantit que ça dure. En plus, **le nom de fichier contient des espaces non encodés** (`LOGO (2).jpg`), ce qui casse certains scrapers (WhatsApp, Facebook), et le favicon est un JPG déclaré `image/x-icon`. `public/favicon.ico` existe mais n'est pas utilisé (probablement celui par défaut de Lovable) |
+| 3 | 78 images / ~20 Mo, 1920×2560 à 600–900 Ko, doublons | ✅ **Confirmé, comptage corrigé** | **83 fichiers / 19,6 Mo** : 79 `.webp` (dont un fichier nommé `..webp`) + 4 `.svg` placeholders inutilisés. 18 images en 1920×2560 (de 416 à 892 Ko). Doublons identiques (même hash) : `9.webp = 24.webp` et `interior-1.webp = restaurant-interior.webp`. **Conséquence en plus** : la galerie affiche ces photos **deux fois** |
+| 4 | Menu complet hardcodé dans `Menu.tsx` (628 lignes), mélangé à l'UI | ✅ **Confirmé** | 628 lignes, données aux lignes 64–273. On y trouve aussi **12 imports d'images inutilisés** (`food1`…`food12`), des clés mortes `"Salades"` et `"Wok"` dans `categoryImages`, un mode `displayMode: "list"` et un composant `SimpleMenuList` jamais utilisés |
+| 5 | Images de catégories liées par le nom (`categoryImages["..."]`) | ✅ **Confirmé** | Pire encore : le nom sert aussi à **3 autres endroits** — `isBoissons` (l.342), la liste `object-contain` (l.524) et `"Pâtes"` (l.503). Renommer une catégorie casse silencieusement l'image et la mise en page |
+| 6 | Téléphone en dur ~10 fois dans 6 fichiers | ✅ **Confirmé** | **11 occurrences dans 6 fichiers** : `FloatingWhatsApp`, `Footer`, `Navbar`, `Contact` (×4), `Reservation` (×3), `index.html`. L'email (×3), l'adresse (×6), les horaires (×2) et les réseaux sociaux (×9 liens dans 3 fichiers) sont dans le même cas |
+| 7 | Galerie : `import.meta.glob` + alt générés depuis les noms de fichiers | ✅ **Confirmé, impact sous-estimé** | Les alt donnent « Photo food1 », « Photo 9 »… et ce texte **s'affiche aussi en légende**. Le glob `eager` met les 76 URL dans le bundle principal, **chargé aussi par /menu**. Les images du menu (burger 413 px, boissons…) se retrouvent mélangées dans la galerie. Le tri aléatoire (`Math.random` dans un `sort`) change l'ordre à chaque clic de filtre |
+| 8 | ~45 composants shadcn et ~12 dépendances inutilisés, EmailJS/Netlify Forms inutilisés, fichiers Lovable morts | ✅ **Confirmé, chiffres précisés** | **44 des 49 fichiers `ui/` sont morts.** Seuls servent vraiment `toast`, `toaster`, `use-toast`, `calendar` et `button`. `Sonner`, `TooltipProvider` et `QueryClientProvider` sont montés dans `App.tsx` **sans jamais être utilisés**. Dépendances inutilisées : `@emailjs/browser`, `@hookform/resolvers`, `zod`, `react-hook-form`, `cmdk`, `embla-carousel-react`, `input-otp`, `react-resizable-panels`, `recharts`, `vaul`, `next-themes`, `sonner`, `@tanstack/react-query`, **~25 paquets `@radix-ui/*`**, et en dev `lovable-tagger` et `@tailwindcss/typography` (non branché). Fichiers morts : `README.md` (Lovable), `CONFIGURATION_EMAIL.md`, `GUIDE_EMAILJS_GRATUIT.md`, `GUIDE_NETLIFY_FORMS.md`, `public/contact-form.html`, `public/placeholder.svg`, `convert-single.js` (pointe vers un `pates-cover-temp.png` inexistant), `bun.lockb` (doublon de `package-lock.json`), `src/components/NavLink.tsx`, `src/hooks/use-mobile.tsx` |
+| 9 | Même titre partout, pas de sitemap, pas de JSON-LD, Google Fonts via `@import` CSS | ✅ **Confirmé, avec un complément** | En plus : `/sitemap.xml` répond **200 avec la page d'accueil** (fallback SPA), donc toute URL inventée est une « soft 404 ». Les fonts chargent **11 styles** (Playfair ×6 + Inter ×5) via une chaîne bloquante HTML → CSS → CSS Google → woff2 |
+
+---
+
+## Problèmes classés par priorité
+
+Légende : 🔴 critique · 🟠 important · 🟡 nettoyage · 🟢 bonus
+
+### 🔴 Critique
+
+| # | Problème | Fichier(s) | Impact | Solution |
+|---|---|---|---|---|
+| C1 | **Barre de catégories du menu non collante.** `position: sticky` ne fonctionne pas parce que `<main>` a `overflow-x-hidden` (vérifié : `top = -452px` après scroll). En plus, sur 375 px elle fait **240 px de haut** (4 rangées + une case vide) | `src/pages/Menu.tsx:395, 447–474` | Le client qui scanne le QR et descend dans « Plats » doit remonter tout en haut pour changer de catégorie. C'est l'usage principal du site | Remplacer `overflow-x-hidden` par `overflow-x-clip` (ou le retirer), passer à une **rangée unique de chips qui défilent horizontalement** (~56 px), `top` aligné sur la vraie hauteur de la navbar, et scroll automatique vers le début de la liste au changement de catégorie |
+| C2 | **Images démesurées**, sans `srcset`, `width`/`height` ni `fetchpriority` | `src/assets/*`, toutes les pages | Home ≈ **1,4 Mo** avant la carte (hero 366 Ko + réservation 382 Ko + about 350 Ko), Galerie ≈ **2,2 Mo pour 12 vignettes** affichées en 343 px de large, ~16 Mo si on clique « Charger plus » jusqu'au bout. LCP mobile estimé à 4–6 s en 4G, data mobile gaspillée | Pipeline `sharp` (déjà en devDependency) : variantes 400/800/1200 px en **AVIF + WebP**, qualité ~70, composant `<ResponsiveImage>` avec `srcset`/`sizes`/`width`/`height`, `fetchpriority="high"` sur le hero, `loading="lazy"` partout ailleurs. Logo : 96 px au lieu de 1170 px |
+| C3 | **Cache désactivé sur les assets hashés** : `Cache-Control: max-age=0, must-revalidate` sur `/*`, vérifié en production | `netlify.toml:14–17` | Chaque visite revalide chaque JS et chaque image (allers-retours réseau sur mobile), les visiteurs réguliers ne profitent d'aucun cache | `/assets/*` → `public, max-age=31536000, immutable`. Garder `max-age=0` seulement pour `index.html` |
+| C4 | **Trois projets Netlify** (`7-heavens`, `7heavens`, `7heave`) déployés depuis `main` | Netlify (hors repo) | Supprimer ou renommer le mauvais projet casserait le QR imprimé | ✅ Résolu à l'étape 0 : le QR pointe vers `https://7-heavens.netlify.app/menu`. On ne touche à **aucun** des trois projets. URL canonique documentée dans le README |
+| C5 | **SEO pointé vers un domaine mort** + og:image et favicon chez Lovable (URL avec espaces) | `index.html:15,18,27,30,32,33` | Google peut ignorer ou désindexer les pages, l'aperçu WhatsApp/Facebook peut être cassé, et le jour où Lovable purge ses fichiers, l'icône et l'aperçu disparaissent | Canonical/og:url vers l'URL réellement servie, `og-image.jpg` 1200×630 et favicons (`favicon.ico`, `apple-touch-icon.png` 180 px, `icon-192/512.png`) dans `public/` |
+
+### 🟠 Important
+
+| # | Problème | Fichier(s) | Impact | Solution |
+|---|---|---|---|---|
+| I1 | **Données métier en dur et dispersées** : menu, prix, téléphone ×11, email ×3, adresse ×6, horaires ×2, réseaux ×9 | `Menu.tsx`, `Contact.tsx`, `Reservation.tsx`, `Footer.tsx`, `Navbar.tsx`, `FloatingWhatsApp.tsx`, `OpeningHoursSection.tsx`, `MapSection.tsx`, `index.html` | Refaire le contenu = modifier 9 fichiers à la main, avec un risque élevé d'oubli ou d'incohérence | `src/data/menu.ts` (typé, chaque catégorie a un `id` slug + `image` + options d'affichage) et `src/config/site.ts` (téléphone, WhatsApp, email, adresse, horaires par jour, réseaux), importés partout |
+| I2 | **Informations incohérentes** : Contact dit « 12h–23h, ouvert tous les jours » alors que vendredi = 18h–23h ; Footer dit « Centre-ville » alors qu'ailleurs c'est « 12 Rue Boudjellal Ahmed, Hai El Moudjahiddine » ; Google Maps affiche « 7heavens bistrot » | `Contact.tsx:160–161`, `Footer.tsx:20`, `OpeningHoursSection.tsx:16` | Clients qui se déplacent le vendredi midi pour rien, NAP (nom/adresse/téléphone) incohérent pour le SEO local | Une seule source (`site.ts`). **À valider avec le client** : horaires réels, nom officiel, adresse |
+| I3 | **Description SEO fausse** : « pizzas artisanales », mots-clés « pizzeria oran », alors qu'il n'y a **aucune pizza à la carte** | `index.html:7,9` | Mauvais ciblage, déception des visiteurs | Réécrire la description avec le vrai contenu (pâtes, risotto, burgers, brunch…) après validation du nouveau menu |
+| I4 | **Même `<title>` et même description sur toutes les pages**, contenu rendu uniquement côté client (CSR) | `index.html`, `App.tsx` | /menu, /galerie et /contact ne sont pas différenciés dans Google, et le HTML initial est vide (rien ne s'affiche avant le JS) | Titre et description par route, puis **prérendu statique** des 5 routes au build (ex. `vite-react-ssg` ou script Puppeteer). Ça reste 100 % statique |
+| I5 | **Pas de JSON-LD `Restaurant`/`Menu`, pas de sitemap** ; `/sitemap.xml` renvoie la home avec un 200 | `index.html`, `public/` | Pas de fiche enrichie (horaires, prix, menu) dans Google | `<script type="application/ld+json">` Restaurant (adresse, géo, horaires, `servesCuisine`, `priceRange`, `hasMenu` → /menu), `public/sitemap.xml`, ligne `Sitemap:` dans `robots.txt` |
+| I6 | **Réservation : dates passées sélectionnables**, créneaux de 12h–17h30 proposés le vendredi (fermé), créneau 23:00 alors que la fermeture est à 23h, texte « sélectionnez une date pour voir les disponibilités » alors que tous les créneaux s'affichent déjà | `Reservation.tsx:24–29, 139–152, 174` | Réservations impossibles envoyées sur WhatsApp, échanges inutiles pour le personnel | `disabled={{ before: today }}`, créneaux calculés depuis les horaires du jour choisi (`site.ts`), dernier créneau = fermeture − 1h |
+| I7 | **Débordement horizontal sur Réservation** : les cartes font 379 px pour un écran de 375 px (le calendrier est trop large), le bord droit est rogné et masqué par `overflow-x-hidden` | `Reservation.tsx:120–153` | Rendu « cassé », calendrier collé au bord | `p-4` → `p-2` sur le calendrier, cellules `w-9`, `min-w-0` sur les colonnes de la grille |
+| I8 | **Poids JS inutile chargé par /menu** : pas de découpage par route, la page Réservation (react-day-picker + date-fns + locale) et les 76 URL de la galerie sont dans le bundle principal ; framer-motion complet ; 3 providers inutiles | `App.tsx`, `vite.config.ts`, `Galerie.tsx:15` | ~170 Ko brotli de JS pour afficher une carte de restaurant | `React.lazy` par route (garder /menu dans le chunk initial ou le précharger), `LazyMotion` + `m` ou animations CSS, retirer Sonner, TooltipProvider et QueryClient |
+| I9 | **Google Fonts via `@import` dans le CSS**, 11 styles | `src/index.css:1`, `index.html:36–37` | Chaîne bloquante de 3 requêtes avant le texte, FOUT/CLS | Fonts auto-hébergées en woff2 (`@fontsource-variable/inter`, Playfair 600/700 seulement), `<link rel="preload">` des 2 fichiers critiques, `font-display: swap` |
+| I10 | **Animations coûteuses sur mobile** : `backdrop-blur` sur chaque carte du menu (23 éléments floutés sur « Plats »), `AnimatePresence mode="wait"` qui retarde l'affichage d'une catégorie (~0,3–0,6 s), animations `x` qui débordent, flèche de scroll en boucle infinie, et **aucun respect de `prefers-reduced-motion`** | `Menu.tsx:285, 479–486`, `Hero.tsx:87–93`, toutes les sections | Saccades sur les Android d'entrée de gamme, impression de lenteur au changement de catégorie | Supprimer le blur sur les cartes (fond opaque `neutral-900`), transition simple en opacité, `<MotionConfig reducedMotion="user">` |
+| I11 | **Navbar** : le listener de scroll est ré-attaché à chaque événement (`[lastScrollY]` en dépendance), `setState` à chaque pixel, listener non `passive` | `Navbar.tsx:22–43` | Re-renders continus pendant le scroll → jank | `useRef` pour `lastScrollY`, `{ passive: true }`, throttle avec `requestAnimationFrame` |
+| I12 | **Accessibilité des lightbox et du menu mobile** : pas de `role="dialog"`/`aria-modal`, pas de fermeture avec Échap, pas de piège de focus, scroll du body pas bloqué. Bouton burger sans `aria-expanded`, `aria-label` en anglais, liens sociaux du menu mobile sans `aria-label` | `Menu.tsx:597–623`, `Galerie.tsx:194–219`, `Navbar.tsx:108–116, 167–179` | Navigation clavier et lecteur d'écran impossibles | Utiliser le `Dialog` Radix (déjà dans les dépendances) ou un composant léger avec Échap + focus + scroll-lock, labels en français |
+| I13 | **Footer : téléphone et email non cliquables**, cibles tactiles sociales de 32 px | `Footer.tsx:23–34, 39–73` | Sur mobile, on ne peut ni appeler ni écrire depuis le footer | Liens `tel:` / `mailto:`, cibles de 44 px minimum |
+| I14 | **Bouton WhatsApp flottant** : il masque du contenu (dernière ligne des horaires, copyright du footer), utilise `target="_blank"` alors que les formulaires sont passés à `location.href` pour TikTok/Instagram, et n'a pas de message pré-rempli | `FloatingWhatsApp.tsx`, `Footer.tsx` | Contenu caché, comportement incohérent dans les navigateurs intégrés | `padding-bottom` sur le footer + `env(safe-area-inset-bottom)`, même stratégie de lien partout (`buildWhatsAppUrl()` dans `site.ts`), texte par défaut « Bonjour 7 Heavens, … » |
+| I15 | **Contenu non vérifiable** : témoignages probablement fictifs (« Sarah B., Critique Gastronomique »), statistiques « 5+ années / 50+ plats / 1000+ clients », « chef formé dans les meilleures cuisines d'Italie » | `TestimonialsSection.tsx`, `AboutSection.tsx:59–84` | Crédibilité et risque de pratique commerciale trompeuse | **À valider avec le client** : vrais avis Google (avec autorisation) ou retrait de la section |
+| I16 | **Netlify Forms actif** sur `7-heavens` + `public/contact-form.html` publié et indexable | `public/contact-form.html` | Point d'entrée de spam inutile (les formulaires passent par WhatsApp) | Supprimer le fichier, désactiver la détection de formulaires dans Netlify |
+| I17 | **Pas d'en-têtes de sécurité** (vérifié en production : seul HSTS est présent) | `netlify.toml` | Score « Bonnes pratiques » plus bas, clickjacking possible | `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, `Permissions-Policy`, CSP simple (self + Google Maps + fonts si non auto-hébergées) |
+| I18 | `react-router-dom` 6.30.1 vulnérable (`@remix-run/router` ≤ 1.23.2) + outils de build vulnérables | `package.json` | Risque faible pour un site statique sans loaders, mais facile à corriger | `npm audit fix` (sans `--force`) après le retrait des dépendances inutiles |
+
+### 🟡 Nettoyage
+
+| # | Problème | Fichier(s) | Solution |
+|---|---|---|---|
+| N1 | 44 composants `ui/` morts, ~38 dépendances inutilisées (voir point 8) | `src/components/ui/`, `package.json` | Garder `toast`, `toaster`, `use-toast`, `calendar`, `button` (ou les remplacer). Désinstaller le reste |
+| N2 | Fichiers Lovable et guides morts : `README.md`, 3 guides EmailJS/Netlify Forms, `bun.lockb`, `convert-single.js`, `NavLink.tsx`, `use-mobile.tsx`, `public/placeholder.svg`, `lovable-tagger` dans `vite.config.ts` | racine, `src/`, `public/` | Supprimer et réécrire un vrai README (lancer le projet, modifier le menu, ajouter une image, URL canonique, rappel QR /menu) |
+| N3 | Assets morts ou en double : `9/24.webp`, `interior-1/restaurant-interior.webp`, `..webp`, 4 placeholders SVG, images numérotées `1.webp`…`31.webp` sans nom | `src/assets/` | Ranger en `assets/menu/<categorie>/`, `assets/ambiance/`, `assets/brand/`, avec des noms parlants |
+| N4 | **Lint en échec** (10 erreurs) | `Galerie.tsx`, `Contact.tsx`, `tailwind.config.ts`, `ui/*` | Les erreurs `ui/*` disparaissent avec N1 ; accolades dans les `case` ; typer le glob ; `import animate from "tailwindcss-animate"` |
+| N5 | TypeScript en mode laxiste (`strict: false`, `noImplicitAny: false`, `strictNullChecks: false`) alors que le code passe déjà en strict | `tsconfig*.json` | Activer `strict: true` (0 erreur aujourd'hui) |
+| N6 | `<>` sans `key` dans un `.map` (warning React en dev) + `key` inutile sur l'enfant, case vide codée en dur `index === 8` (« pour remplacer Crêpes ») | `Menu.tsx:455–471` | Disparaît avec la refonte des chips (C1) |
+| N7 | Code dupliqué : 3 blocs SVG TikTok, 3 listes de liens sociaux, 2 iframes Google Maps, 2 lightbox, 4 « hero de page » quasi identiques, 2 constructions de message WhatsApp, `window.scrollTo` en double (`Menu.tsx:390` + `ScrollToTop`) | divers | Composants `SocialLinks`, `PageHero`, `Lightbox`, `MapEmbed` ; helper `whatsapp.ts` |
+| N8 | `netlify.toml` : `functions = "netlify/functions"` (dossier inexistant), commentaires d'exemple | `netlify.toml` | Nettoyer |
+| N9 | Page 404 en anglais, sans navbar, avec un lien `<a href>` qui recharge toute la page, et un `console.error` en production | `NotFound.tsx` | 404 en français avec la navbar, liens vers Menu et Accueil |
+| N10 | Fautes dans le menu actuel : « Café capsue », « Laté Macchiato », « Stroop », « fruits de bouji », « Mise », « La présidentiel », « Jus préssé », « Italien beef », « Panne », « au tomate confit » | `Menu.tsx` | Sans objet si le client fournit le nouveau menu, mais à relire |
+| N11 | Types de pâtes (« Spaghetti – Tagliatelles – Penne – Linguine ») **masqués sous 1024 px** (`hidden lg:inline-block`), donc invisibles pour ~90 % des visiteurs | `Menu.tsx:503–507` | Afficher sur mobile sous le titre de la catégorie (champ `note` dans `menu.ts`) |
+| N12 | Les boissons (33 lignes sans description) s'affichent en grosses cartes avec un séparateur vide, et chaque nom de plat est un `<h3>` (40 h3 sur la page Boissons) | `Menu.tsx:275–308, 551–567` | Mode « liste compacte » (nom … prix) pour les items sans description, `<ul>/<li>` sémantiques |
+| N13 | Hiérarchie de titres irrégulière (`h4` dans le footer sans `h2`/`h3` parent), `h-screen` (100vh) sur le hero, ce qui pose problème sur mobile avec la barre d'adresse | `Footer.tsx`, `Hero.tsx:8` | `h-[100svh]`, titres de footer en `<p>` ou `h2` |
+| N14 | Le dernier commit ajoute des lignes vides dans 9 fichiers sans rapport (bruit lié aux fins de ligne) | historique git | Ajouter un `.gitattributes` (`* text=auto eol=lf`) |
+
+### 🟢 Bonus
+
+| # | Idée | Bénéfice |
+|---|---|---|
+| B1 | Ancres par catégorie : `/menu#pates` (la route `/menu` ne bouge pas) | Partage direct d'une catégorie, retour arrière cohérent |
+| B2 | PWA légère (manifest + icônes) | Le menu reste lisible avec un réseau faible dans la salle |
+| B3 | Carte Google Maps en « click-to-load » (image statique + bouton) | Évite ~500 Ko–1 Mo de JS Google Maps et le piège de scroll de l'iframe sur mobile |
+| B4 | Badge « Nouveau » / « Signature » / « Épicé » dans `menu.ts` | Mise en avant des plats sans toucher au code UI |
+| B5 | Test de non-régression `/menu` (Playwright ou simple `curl` sur le deploy preview) dans la checklist de merge | Protège le QR imprimé |
+| B6 | Un seul domaine personnalisé (ex. `7heavens-oran.com`), branché sur le **même** projet Netlify que le QR, avec redirection 301 depuis le second projet | SEO + image de marque, sans casser l'URL du QR |
+
+---
+
+## Estimation des gains (mobile, 4G)
+
+Les valeurs « avant » sont **mesurées** pour les poids (build local identique à la production, même hash `index-rE_jpzmr.js`). Les scores Lighthouse sont **estimés**.
+
+| Page | Poids avant | Poids après (cible) | Principaux leviers |
+|---|---|---|---|
+| `/` (home) | **1 842 Kio mesurés** (JS 170 Ko br + CSS 14 Ko + fonts + images ~1,1 Mo + carte Google) | **~350 Ko** (carte en click-to-load) | Hero 800w AVIF ~70 Ko, images lazy redimensionnées, fonts auto-hébergées, JS −40 % |
+| `/menu` (cible du QR) | **773 Kio mesurés** (JS 170 Ko + fonts + hero 366 Ko + image catégorie 100–300 Ko) | **~250 Ko** | Pareil, et le JS galerie/réservation ne se charge plus |
+| `/galerie` (12 premières) | ~2,4 Mo | **~550 Ko** | Vignettes 600w (~40 Ko chacune), grande image chargée seulement dans la lightbox |
+| `dist/` total | 20 Mo | ~6–8 Mo (selon les nouvelles photos) | Variantes redimensionnées, doublons et placeholders supprimés |
+| Visite suivante | tout est revalidé (max-age=0) | ~0 Ko (cache immutable) | C3 |
+
+### Référence Lighthouse (mesurée à l'étape 0)
+
+Mesures PageSpeed Insights, profil **mobile**, sur `https://7heavens.netlify.app` (build de `main` @ `678207d`), le 14/12/2026 vers 01h00.
+
+| Page | Perf. | Access. | Bonnes prat. | SEO | FCP | **LCP** | TBT | CLS | Speed Index | Poids total |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `/` | **73** | 91 | 100 | 100 | 1,8 s | **8,4 s** | 0 ms | 0 | 3,7 s | 1 842 Kio |
+| `/menu` | **82** | 96 | 100 | 100 | 1,8 s | **4,7 s** | 10 ms | 0 | 3,0 s | 773 Kio |
+| `/galerie` | **87** | 94 | 100 | 100 | 1,8 s | **3,8 s** | 30 ms | 0 | 2,7 s | — (Lighthouse ne fait pas défiler la page, donc il sous-estime la galerie) |
+
+Points remontés par Lighthouse : images trop lourdes (« Améliorer l'affichage des images »), requêtes bloquant le rendu (Google Fonts via `@import`), requête LCP non détectable dans le HTML (CSR), JS et CSS inutilisés, **contraste insuffisant**, **cibles tactiles trop petites** et **ordre des titres non séquentiel** (home).
+
+> Correction par rapport à mes estimations : Bonnes pratiques et SEO sont déjà à 100. Lighthouse vérifie seulement que le canonical est une URL valide, **pas que le domaine existe**. Le problème C5 reste donc réel pour Google, même s'il ne fait pas baisser le score. Le vrai point faible est le **LCP** (8,4 s sur la home, 4,7 s sur /menu ; la cible « bon » est < 2,5 s).
+
+| Score Lighthouse mobile | Avant (mesuré) | Après (cible) |
+|---|---|---|
+| Performance | 73 (home) / 82 (menu) / 87 (galerie) | **95+** (LCP < 2,5 s : hero AVIF ~70 Ko préchargé + prérendu) |
+| Accessibilité | 91 / 96 / 94 | **100** (contraste, cibles tactiles, titres) |
+| Bonnes pratiques | 100 | 100 (à conserver en ajoutant les en-têtes de sécurité) |
+| SEO | 100 | 100, avec en plus un canonical réel, un JSON-LD et un sitemap (non mesurés par Lighthouse) |
+
+---
+
+## Plan d'action (branche `refonte`, jamais directement sur `main`)
+
+> Règle pour toutes les étapes : chaque push sur `refonte` produit un **deploy preview Netlify**. On y vérifie `/menu` sur un vrai téléphone **avant** toute PR vers `main`. La route `/menu`, la redirection SPA de `netlify.toml` et les trois projets Netlify ne sont jamais supprimés.
+
+0. **Préparation (aucun changement de code)**
+   - Scanner le QR et noter l'URL exacte (quel projet Netlify, avec ou sans slash final ou paramètres).
+   - `git switch -c refonte` depuis `main`, activer les branch deploys Netlify pour `refonte`.
+   - Lancer un Lighthouse mobile de référence sur la production (`/` et `/menu`), après accord pour installer `lighthouse`.
+   - Faire valider par le client : horaires réels, adresse officielle, nom (« 7 Heavens » ou « 7heavens bistrot »), témoignages et statistiques, et récupérer le nouveau menu, les prix et les photos.
+
+1. **Nettoyage sans changement visuel** (N1–N5, N8, I16, I18) : supprimer les composants, dépendances et fichiers morts, `npm audit fix`, corriger le lint, activer `strict`. Vérifier que le site est identique à l'œil et que `npm run lint && npm run build` passent.
+
+2. **Extraction des données** (I1, I2, C5 en partie) : `src/config/site.ts` + `src/data/menu.ts` (catégories avec `id` slug, image, note, items `{ name, description?, price: number }`, prix formatés à l'affichage), helper `whatsapp.ts`. Tous les composants lisent ces fichiers. **Aucun changement visuel attendu.**
+
+3. **Pipeline images** (C2, N3) : script `scripts/images.mjs` (sharp) qui génère des variantes AVIF/WebP 400/800/1200 à partir de `assets-src/`, composant `<ResponsiveImage>`, galerie basée sur une liste explicite avec de vrais `alt`. Supprimer les doublons.
+
+4. **Menu mobile** (C1, I10, N6, N11, N12) : chips horizontales réellement sticky, scroll vers la liste au changement de catégorie, mode liste compacte pour les boissons, plus de `backdrop-blur` sur les cartes, `MotionConfig reducedMotion="user"`. Tester à 360, 375 et 414 px.
+
+5. **Performance et infra** (C3, I8, I9, I11, I17) : en-têtes cache et sécurité dans `netlify.toml`, fonts auto-hébergées, `React.lazy` par route, `LazyMotion`, navbar optimisée.
+
+6. **SEO** (C5, I3, I4, I5, N9) : canonical vers l'URL du QR, og-image et favicons locaux, titres et descriptions par page, JSON-LD Restaurant + Menu, `sitemap.xml`, prérendu statique des 5 routes, 404 en français.
+
+7. **Bugs et accessibilité** (I6, I7, I12–I14, N13) : contraintes du calendrier et créneaux par jour, débordement de Réservation, lightbox et menu mobile accessibles, footer cliquable, bouton WhatsApp flottant.
+
+8. **Intégration du nouveau contenu** (menu, prix, images du client) : uniquement dans `menu.ts`, `site.ts` et `assets-src/`.
+
+9. **Recette et mise en production** : Lighthouse mobile sur le deploy preview (comparaison avec l'étape 0), test du QR **pointé vers l'URL du preview** (`/menu`), test des liens WhatsApp depuis Instagram et TikTok (navigateurs intégrés), puis PR `refonte` → `main` relue avant merge. Vérifier `/menu` en production juste après le déploiement.
+
+---
+
+## Suivi — Étape 0 (14/12/2026)
+
+| Tâche | État | Détail |
+|---|---|---|
+| Branche `refonte` | ✅ Créée **en local** depuis `main` @ `678207d` (identique à `origin/main`) | Pas encore poussée sur GitHub, aucun commit |
+| Config Netlify | ✅ Vérifiée (lecture seule) | Les **deux** projets (`7heavens` et `7-heavens`) se déploient **automatiquement depuis `main` sur GitHub** et servent le même commit. Tout merge dans `main` met donc à jour les deux URL en même temps. L'API ne montre pas le réglage « branch deploys » : le plus simple est d'ouvrir une **PR brouillon `refonte` → `main`**, puisque Netlify crée un *Deploy Preview* pour chaque PR par défaut, sans toucher aux réglages |
+| Référence Lighthouse | ✅ Mesurée | Voir « Référence Lighthouse » ci-dessus |
+| URL du QR code | ✅ Confirmée | `https://7-heavens.netlify.app/menu` (projet `7-heavens`). C'est l'URL canonique partout (canonical, og:url, sitemap, JSON-LD) |
+| Validation client | ⏳ **À faire par toi** | Checklist ci-dessous |
+
+### Checklist à valider avec le client
+
+**Informations de base (une seule version, qui sera utilisée partout)**
+- [ ] Nom officiel : « 7 Heavens », « 7Heavens », « 7 Heavens Restaurant » ou « 7heavens bistrot » (le nom affiché sur Google Maps) ?
+- [ ] Adresse exacte : « 12 Rue Boudjellal Ahmed, Hai El Moudjahiddine, Oran » ? Le footer dit « Centre-ville »
+- [ ] Horaires réels **jour par jour**. Le vendredi est-il bien 18h–23h ? La page Contact dit « ouvert tous les jours 12h–23h »
+- [ ] Heure de la dernière réservation acceptée (ex. 22h00) et durée d'une table (le site dit « 1h30 »)
+- [ ] Numéro WhatsApp et numéro d'appel : est-ce le même (+213 54 25 52 188) ?
+- [ ] Email : `7.heaven.bistro@gmail.com` toujours valide ?
+- [ ] Liens Instagram, Facebook et TikTok toujours valides ?
+- [ ] Nom de domaine : en achètent-ils un (ex. `.com` ou `.dz`) ou reste-t-on sur `netlify.app` ?
+
+**Contenu marketing à confirmer ou retirer**
+- [ ] Témoignages (« Sarah B., Critique Gastronomique », etc.) : sont-ils réels ? Sinon, on utilise de vrais avis Google avec accord, ou on retire la section
+- [ ] Chiffres « 5+ années », « 50+ plats signature », « 1000+ clients »
+- [ ] Phrase « chef formé dans les meilleures cuisines d'Italie »
+- [ ] Mention « 100% fait maison » et « Service continu le week-end »
+
+**Nouveau menu (à fournir de préférence dans un tableur)**
+- [ ] Liste des catégories **dans l'ordre d'affichage souhaité**
+- [ ] Pour chaque plat : nom, description courte (facultative), prix en DA, badge éventuel (Nouveau / Signature / Épicé / Végétarien)
+- [ ] Les notes de catégorie (ex. « Spaghetti – Tagliatelles – Penne – Linguine » pour les pâtes)
+- [ ] Les suppléments et options (sirops, cuissons, etc.)
+
+**Photos**
+- [ ] Une photo par catégorie (format portrait ou 4:3, la meilleure qualité disponible, **sans texte incrusté**)
+- [ ] Photos d'ambiance de la salle (3 à 6)
+- [ ] Logo en haute définition (idéalement en SVG ou PNG transparent)
+- [ ] Autorisation d'utiliser les photos (si elles viennent d'un photographe ou d'Instagram)
+
+---
+
+## Décisions de périmètre (validées le 14/12/2026)
+
+Ces décisions remplacent les recommandations correspondantes plus haut dans le document.
+
+- **URL canonique** : `https://7-heavens.netlify.app`. Aucun domaine personnalisé (B6 abandonné).
+- **Netlify** : trois projets (`7-heavens`, `7heavens`, `7heave`), on ne touche à aucun, y compris leurs réglages (I16 : on supprime seulement `public/contact-form.html`, sans désactiver Netlify Forms).
+- **Pas de prérendu statique / SSG** (I4 : titres et descriptions par page uniquement côté client).
+- **Pas de CSP** (I17) : seulement `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`.
+- **Pas de PWA** (B2 abandonné).
+- **Images** : WebP en 800 et 1200 px, **pas d'AVIF** (C2).
+- **Priorité absolue : le LCP** (8,4 s sur la home, 4,7 s sur /menu).
+- **Ordre** : étapes 1 → 2 → 3 → 4 en priorité. À la fin de chaque étape : `npm run lint && npm run build`, commit sur `refonte`, push, lien du deploy preview, puis attente de validation. **Jamais de merge dans `main` sans accord explicite.**
+
+## Suivi — Étape 1 : nettoyage sans changement visuel
+
+- Supprimé : 45 composants `ui/` inutilisés (gardés : `button`, `calendar`, `toast`, `toaster`), `NavLink.tsx`, `use-mobile.tsx`, les providers inutiles de `App.tsx` (Sonner, TooltipProvider, QueryClientProvider), `lovable-tagger`, les guides EmailJS/Netlify Forms, `public/contact-form.html`, `public/placeholder.svg`, `convert-single.js`, `bun.lockb`, `src/assets/..webp` et les 4 placeholders SVG.
+- Dépendances : **40 paquets désinstallés**. Il reste 13 dépendances de production.
+- `npm audit fix` (sans `--force`) : 26 → 14 vulnérabilités, **plus aucune critique**. Celles qui restent demandent des mises à jour majeures (react-router 7, vite 6+, sharp 0.35) : à traiter à part.
+- Lint : 17 → **0 erreur** (1 warning standard shadcn dans `button.tsx`). TypeScript passe en `strict: true`.
+- Config : `netlify.toml` nettoyé (comportement identique), variables CSS `sidebar` et `.dark` mortes supprimées, README réécrit.
+- **Reporté à l'étape 3** : la suppression des doublons d'images (`9 = 24`, `interior-1 = restaurant-interior`), parce que retirer ces photos de la galerie serait un changement visible.
+
+*Étapes 0 et 1 faites ; étape 2 en attente de validation.*
