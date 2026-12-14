@@ -1,6 +1,22 @@
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
+import { site } from "./src/config/site";
+
+/** Remplace les %SITE_…% de index.html par les valeurs de src/config/site.ts. */
+const siteHtmlPlaceholders = (): Plugin => {
+  const values: Record<string, string> = {
+    "%SITE_PHONE%": site.phone.display,
+    "%SITE_STREET%": site.address.street,
+    "%SITE_CITY%": site.address.city,
+    "%SITE_COUNTRY%": site.address.country,
+  };
+  return {
+    name: "site-html-placeholders",
+    transformIndexHtml: (html) =>
+      Object.entries(values).reduce((out, [key, value]) => out.split(key).join(value), html),
+  };
+};
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -8,7 +24,7 @@ export default defineConfig({
     host: "::",
     port: 8080,
   },
-  plugins: [react()],
+  plugins: [react(), siteHtmlPlaceholders()],
   build: {
     minify: 'terser',
     rollupOptions: {

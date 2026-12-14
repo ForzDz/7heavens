@@ -30,16 +30,28 @@ npm run preview  # sert dist/ en local
 4. Vérifier `/menu` sur le preview, depuis un vrai téléphone.
 5. Merger dans `main` uniquement après validation.
 
+## Modifier le contenu
+
+| Quoi | Où |
+|---|---|
+| Plats, descriptions, prix, catégories, photo de chaque catégorie | `src/data/menu.ts` |
+| Téléphone, WhatsApp, email, adresse, horaires, réseaux sociaux, URL du site | `src/config/site.ts` |
+
+Ce sont les deux seuls fichiers à toucher pour mettre à jour le contenu. Les prix sont des nombres en dinars (`1500` s'affiche « 1500 DA »). `index.html` (balises meta) reprend aussi le téléphone et l'adresse de `site.ts` au moment du build.
+
 ## Structure
 
 ```
 src/
-  pages/        Une page par route (Index, Menu, Reservation, Galerie, Contact, NotFound)
-  components/   Sections et éléments partagés (Navbar, Footer, Hero…)
-  components/ui Composants de base (button, calendar, toast)
-  hooks/        use-toast
-  assets/       Images (WebP)
-public/         Fichiers servis tels quels (favicon, robots.txt)
+  data/menu.ts     La carte (source unique)
+  config/site.ts   Les infos du restaurant (source unique)
+  lib/whatsapp.ts  Liens WhatsApp (bouton flottant, réservation, contact)
+  pages/           Une page par route (Index, Menu, Reservation, Galerie, Contact, NotFound)
+  components/      Sections et éléments partagés (Navbar, Footer, Hero…)
+  components/ui    Composants de base (button, calendar, toast)
+  hooks/           use-toast
+  assets/          Images (WebP)
+public/            Fichiers servis tels quels (favicon, robots.txt)
 ```
 
 L'audit complet du projet et le plan de refonte sont dans [AUDIT.md](AUDIT.md).

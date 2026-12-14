@@ -242,4 +242,15 @@ Ces décisions remplacent les recommandations correspondantes plus haut dans le 
 - Config : `netlify.toml` nettoyé (comportement identique), variables CSS `sidebar` et `.dark` mortes supprimées, README réécrit.
 - **Reporté à l'étape 3** : la suppression des doublons d'images (`9 = 24`, `interior-1 = restaurant-interior`), parce que retirer ces photos de la galerie serait un changement visible.
 
-*Étapes 0 et 1 faites ; étape 2 en attente de validation.*
+## Suivi — Étape 2 : données centralisées, sans changement visuel
+
+- **`src/data/menu.ts`** : la carte complète (10 catégories, 96 plats), générée par script à partir de l'ancien `Menu.tsx` pour éviter toute erreur de recopie. Chaque catégorie a un `id` stable, son `image`, et ses options d'affichage (`imageFit`, `note`, `splitLabel`, `gridGapBefore`) au lieu de conditions sur le nom dans le code. Les prix sont des nombres (`1500`), affichés « 1500 DA » par `formatPrice`.
+- **`src/config/site.ts`** : téléphone (3 formats), email, adresse, liens Google Maps, horaires par jour, réseaux sociaux, URL canonique.
+- **`src/lib/whatsapp.ts`** : construction des liens WhatsApp (bouton flottant, réservation, contact).
+- `Menu.tsx` ne fait plus qu'afficher les données (le mode d'affichage « liste », jamais utilisé, est supprimé). `Footer`, `Navbar`, `FloatingWhatsApp`, `MapSection`, `OpeningHoursSection`, `Contact` et `Reservation` lisent `site.ts`. Le logo TikTok, copié 3 fois, devient un composant.
+- `index.html` : téléphone et adresse des balises meta injectés depuis `site.ts` au build (petit plugin dans `vite.config.ts`). Le canonical et l'og:url restent à corriger à l'étape SEO.
+- Il ne reste **plus aucun téléphone, email, adresse, horaire ou lien social en dur** dans `src/` hors de `site.ts`.
+- **Incohérences conservées telles quelles** (aucun changement visuel à cette étape) et signalées par un commentaire « À VALIDER AVEC LE CLIENT » dans `site.ts` : l'adresse du footer (« Centre-ville, Oran ») et le résumé « 12h00 - 23h00, ouvert tous les jours » de la page Contact, qui contredit le vendredi 18h00 - 23h00.
+- Vérifié : rendu identique avant/après sur les 6 routes, en 375 px et en 1280 px, et pour chacune des 10 catégories du menu (texte, liens, positions et styles calculés de chaque élément). `index.html` généré identique à l'octet près, hors hash des fichiers.
+
+*Étapes 0, 1 et 2 faites ; étape 3 en attente de validation.*

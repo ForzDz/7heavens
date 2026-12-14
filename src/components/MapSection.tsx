@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { MapPin } from "lucide-react";
+import { site, fullAddress } from "@/config/site";
 
 const MapSection = () => {
   return (
@@ -31,7 +32,7 @@ const MapSection = () => {
             className="text-muted-foreground max-w-xl mx-auto flex items-center justify-center gap-2"
           >
             <MapPin size={18} className="text-gold flex-shrink-0" />
-            12 Rue Boudjellal Ahmed, Hai El Moudjahiddine, Oran
+            {fullAddress}
           </motion.p>
         </div>
 
@@ -43,7 +44,7 @@ const MapSection = () => {
            className="rounded-2xl overflow-hidden shadow-xl border-2 border-gold/10 h-[400px] sm:h-[500px]"
         >
           <iframe
-            src="https://maps.google.com/maps?q=7+Heavens+12+Rue+Boudjellal+Ahmed+Oran&t=&z=17&ie=UTF8&iwloc=&output=embed"
+            src={site.maps.embedUrl}
             width="100%"
             height="100%"
             style={{ border: 0 }}

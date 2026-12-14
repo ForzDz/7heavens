@@ -3,20 +3,13 @@ import { useInView } from "framer-motion";
 import { useRef } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
+import { site } from "@/config/site";
 
 const OpeningHoursSection = () => {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
 
-  const hours = [
-    { day: "LUNDI", time: "12h00 - 23h00" },
-    { day: "MARDI", time: "12h00 - 23h00" },
-    { day: "MERCREDI", time: "12h00 - 23h00" },
-    { day: "JEUDI", time: "12h00 - 23h00" },
-    { day: "VENDREDI", time: "18h00 - 23h00" },
-    { day: "SAMEDI", time: "12h00 - 23h00" },
-    { day: "DIMANCHE", time: "12h00 - 23h00" },
-  ];
+  const hours = site.hours;
 
   return (
     <section id="horaires" ref={ref} className="section-padding bg-background relative overflow-hidden">

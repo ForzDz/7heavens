@@ -1,10 +1,11 @@
 import { motion } from "framer-motion";
 import { MessageCircle } from "lucide-react";
+import { whatsappChatUrl } from "@/lib/whatsapp";
 
 const FloatingWhatsApp = () => {
   return (
     <motion.a
-      href="https://wa.me/213542552188"
+      href={whatsappChatUrl}
       target="_blank"
       rel="noopener noreferrer"
       initial={{ scale: 0, opacity: 0 }}

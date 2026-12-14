@@ -8,6 +8,8 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Calendar } from "@/components/ui/calendar";
 import interior4 from "@/assets/interior-4.webp";
+import { site } from "@/config/site";
+import { whatsappSendUrl } from "@/lib/whatsapp";
 
 const Reservation = () => {
   const { toast } = useToast();
@@ -69,11 +71,8 @@ const Reservation = () => {
       `--------------------------------\n\n` +
       `En attente de confirmation...`;
 
-    const encodedMessage = encodeURIComponent(rawMessage);
-
-    // WhatsApp number: 213542552188
-    // Use window.location.href instead of window.open for better compatibility with in-app browsers (TikTok, Instagram)
-    window.location.href = `https://api.whatsapp.com/send?phone=213542552188&text=${encodedMessage}`;
+    // window.location.href plutôt que window.open : compatible avec les navigateurs intégrés (TikTok, Instagram)
+    window.location.href = whatsappSendUrl(rawMessage);
 
     toast({
         title: "Redirection vers WhatsApp",
@@ -255,7 +254,7 @@ const Reservation = () => {
                   
                   {/* Call Button */}
                   <a 
-                    href="tel:+213542552188" 
+                    href={`tel:${site.phone.tel}`}
                     className="w-full flex items-center justify-center gap-2 mt-3 py-3 rounded-md border-2 border-primary text-primary hover:bg-primary/5 transition-colors font-medium text-lg"
                   >
                     <Phone size={20} />
