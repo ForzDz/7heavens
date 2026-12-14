@@ -1,73 +1,45 @@
-# Welcome to your Lovable project
+# 7 Heavens — site vitrine
 
-## Project info
+Site vitrine du restaurant **7 Heavens** (Oran). Site **100 % statique** : pas de backend, pas de base de données. Les réservations et les messages de contact partent sur WhatsApp.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+- **Stack** : React 18, Vite 5, Tailwind CSS 3, TypeScript (strict), framer-motion
+- **Hébergement** : Netlify, déploiement automatique à chaque push sur `main`
+- **URL canonique** : https://7-heavens.netlify.app (projet Netlify `7-heavens`)
 
-## How can I edit this code?
+## ⚠️ À ne jamais casser
 
-There are several ways of editing your application.
+- **La route `/menu`** est encodée dans le QR code imprimé dans le restaurant (`https://7-heavens.netlify.app/menu`). Ne jamais la renommer ni la supprimer.
+- **La redirection SPA** de `netlify.toml` (`/*` → `/index.html`, statut 200) : sans elle, `/menu` renvoie une 404 quand on y arrive par le QR.
+- **Les projets Netlify** liés à ce dépôt (`7-heavens`, `7heavens`, `7heave`) : ne pas les supprimer ni les renommer.
 
-**Use Lovable**
-
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+## Lancer le projet
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+npm install
+npm run dev      # http://localhost:8080
+npm run lint     # ESLint
+npm run build    # build de production dans dist/
+npm run preview  # sert dist/ en local
 ```
 
-**Edit a file directly in GitHub**
+## Workflow
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+1. Travailler sur une branche (ex. `refonte`), **jamais directement sur `main`**.
+2. Avant chaque commit : `npm run lint && npm run build`.
+3. Ouvrir une PR vers `main` : Netlify crée un *Deploy Preview*.
+4. Vérifier `/menu` sur le preview, depuis un vrai téléphone.
+5. Merger dans `main` uniquement après validation.
 
-**Use GitHub Codespaces**
+## Structure
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+```
+src/
+  pages/        Une page par route (Index, Menu, Reservation, Galerie, Contact, NotFound)
+  components/   Sections et éléments partagés (Navbar, Footer, Hero…)
+  components/ui Composants de base (button, calendar, toast)
+  hooks/        use-toast
+  assets/       Images (WebP)
+public/         Fichiers servis tels quels (favicon, robots.txt)
+```
 
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+L'audit complet du projet et le plan de refonte sont dans [AUDIT.md](AUDIT.md).

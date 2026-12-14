@@ -30,11 +30,12 @@ const Contact = () => {
         if (!value.trim()) return "Le nom est requis";
         if (value.trim().length < 2) return "Le nom doit contenir au moins 2 caractères";
         return undefined;
-      case "email":
+      case "email": {
         if (!value.trim()) return "L'email est requis";
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (!emailRegex.test(value)) return "Veuillez entrer un email valide";
         return undefined;
+      }
       case "subject":
         if (!value.trim()) return "Le sujet est requis";
         if (value.trim().length < 3) return "Le sujet doit contenir au moins 3 caractères";

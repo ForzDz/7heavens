@@ -5,18 +5,20 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import interior2 from "@/assets/interior-2.webp";
 
+type GalleryFilter = 'all' | 'interior' | 'dishes';
+
 const Galerie = () => {
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
-  const [activeFilter, setActiveFilter] = useState<'all' | 'interior' | 'dishes'>('all');
+  const [activeFilter, setActiveFilter] = useState<GalleryFilter>('all');
   const [visibleCount, setVisibleCount] = useState(12);
 
   // Dynamically load all images from assets
   const { allImages, interiorImages, dishesImages } = useMemo(() => {
-    const modules = import.meta.glob('@/assets/*.{jpeg,jpg,png,webp}', { eager: true });
-    
+    const modules = import.meta.glob<{ default: string }>('@/assets/*.{jpeg,jpg,png,webp}', { eager: true });
+
     const processedImages = Object.entries(modules)
       .filter(([path]) => !path.includes("logo") && !path.includes("reservation"))
-      .map(([path, module]: [string, any]) => {
+      .map(([path, module]) => {
          const name = path.split('/').pop()?.split('.')[0] || "Galerie";
          return {
             src: module.default,
@@ -39,7 +41,7 @@ const Galerie = () => {
     switch(activeFilter) {
       case 'interior': return interiorImages;
       case 'dishes': return dishesImages;
-      default: 
+      default: {
         // Pour "Tout Voir", mettre en priorité les images "food1" à "food13"
         const priorityImages = allImages.filter(img => img.src.includes('food'));
         const otherImages = allImages.filter(img => !img.src.includes('food'));
@@ -55,10 +57,11 @@ const Galerie = () => {
         });
 
         return [...sortedPriority, ...shuffledOthers];
+      }
     }
   }, [activeFilter, allImages, interiorImages, dishesImages]);
 
-  const handleFilterChange = (filter: 'all' | 'interior' | 'dishes') => {
+  const handleFilterChange = (filter: GalleryFilter) => {
     setActiveFilter(filter);
     setVisibleCount(12); // Reset visible count on filter change
   };
@@ -116,14 +119,14 @@ const Galerie = () => {
             animate={{ opacity: 1, y: 0 }}
             className="flex flex-wrap justify-center gap-4 mb-12"
           >
-            {[
+            {([
               { id: 'all', label: 'Tout Voir' },
               { id: 'interior', label: 'Ambiance' },
               { id: 'dishes', label: 'Plats' }
-            ].map((filter) => (
+            ] satisfies { id: GalleryFilter; label: string }[]).map((filter) => (
               <button
                 key={filter.id}
-                onClick={() => handleFilterChange(filter.id as any)}
+                onClick={() => handleFilterChange(filter.id)}
                 className={`px-6 py-2 rounded-full border transition-all duration-300 font-medium ${
                   activeFilter === filter.id 
                     ? "bg-gold border-gold text-black" 
