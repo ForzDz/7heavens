@@ -261,7 +261,7 @@ Ces décisions remplacent les recommandations correspondantes plus haut dans le 
 - **`<ResponsiveImage>`** partout : `srcset` 800/1200, `sizes`, `width`/`height`, `loading="lazy"` hors en-tête.
 - **LCP** : la photo d'en-tête de la page ouverte est préchargée par un petit script dans `index.html` (`fetchpriority="high"`), avant le téléchargement du JS. Sans prérendu (décision de périmètre), c'est le seul moyen de rendre cette image découvrable tôt.
 - **Doublons supprimés** de la galerie (`24` = `9`, `restaurant-interior` = `interior-1`), et détection automatique des doublons exacts à l'avenir. Les légendes techniques (`food1`, `IMG_1234`, `WhatsApp Image…`) ne sont plus affichées.
-- **Poids des images au premier affichage, mobile 375 px** : accueil 1 114 → 233 Ko, `/menu` 488 → 170 Ko, `/galerie` 1 261 → 757 Ko, `/contact` 261 → 96 Ko, `/reservation` 170 → 68 Ko. `dist/` : 20 → 14 Mo.
+- **Poids des images au premier affichage, mobile 375 px** : accueil 1 114 → 233 Ko, `/menu` 488 → 170 Ko, `/galerie` 1 261 → 791 Ko, `/contact` 261 → 96 Ko, `/reservation` 170 → 68 Ko. `dist/` : 20 → 14 Mo.
 - **Vérifié** : mise en page identique avant/après sur les 5 routes en 375 et 1280 px, et pour les 10 catégories du menu ; remplacement à chaud d'une photo (`Plats.JPG` à la place de `plats.webp`) en dev.
 - **Bug trouvé sur Netlify et corrigé** : deux photos identiques converties en même temps écrivaient le même fichier de cache, ce qui l'abîmait (build du deploy preview en échec). Chaque contenu n'est plus converti qu'une fois par lancement, le cache est écrit de façon atomique, et un cache abîmé est régénéré.
 

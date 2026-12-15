@@ -20,16 +20,18 @@ const Hero = () => {
 
       {/* Content */}
       <div className="relative z-10 container-custom text-center px-4">
+        {/* Le titre est l'élément LCP de l'accueil : il commence à apparaître dès le premier rendu.
+            Pas d'opacité 0 sur ce conteneur ni de délai sur le titre, sinon le LCP attend la fin du délai. */}
         <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.2 }}
+          initial={{ y: 40 }}
+          animate={{ y: 0 }}
+          transition={{ duration: 0.8 }}
           className="max-w-4xl mx-auto"
         >
           <motion.span
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ delay: 0.4 }}
+            transition={{ duration: 0.8 }}
             className="inline-block text-gold tracking-[0.2em] sm:tracking-[0.3em] uppercase text-xs sm:text-sm font-medium mb-4 sm:mb-6"
           >
             Bienvenue chez
@@ -38,7 +40,7 @@ const Hero = () => {
           <motion.h1
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.5 }}
+            transition={{ duration: 0.8 }}
             className="font-serif text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-bold text-cream mb-4 sm:mb-6"
           >
             Cuisine Italienne{" "}
