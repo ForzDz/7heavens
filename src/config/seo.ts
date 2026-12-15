@@ -13,12 +13,11 @@ export interface PageMeta {
 export const pages: Record<string, PageMeta> = {
   "/": {
     title: "7 Heavens | Restaurant Italien Gastronomique à Oran",
-    // Description d'origine, à réécrire avec le nouveau contenu du client (elle cite des pizzas).
-    description: `Découvrez le 7 Heavens, restaurant italien de prestige à Oran. Pâtes fraîches, pizzas artisanales, et ambiance raffinée au ${site.address.street}. Réservez votre table maintenant.`,
+    description: `Restaurant italien à Oran : pâtes, risotto, viandes et poissons, salades, burgers et boissons, au ${site.address.street}. Réservez votre table.`,
   },
   "/menu": {
     title: "Menu | 7 Heavens, restaurant italien à Oran",
-    description: "Consultez la carte et les prix du 7 Heavens, restaurant italien à Oran.",
+    description: "La carte et les prix du 7 Heavens à Oran : plats, pâtes, entrées, bruschetta, risotto, sandwichs, burgers et boissons.",
   },
   "/reservation": {
     title: "Réservation | 7 Heavens, restaurant italien à Oran",

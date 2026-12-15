@@ -33,9 +33,9 @@ const OpeningHoursSection = () => {
             </h2>
 
             <div className="space-y-6 text-foreground/80 text-lg font-light">
-              <p className="font-medium text-gold">Ouverts midi et soir</p>
+              <p className="font-medium text-gold">Ouvert midi et soir</p>
 
-              <p className="font-medium text-foreground">Service continu le week-end</p>
+              <p className="font-medium text-foreground">Le vendredi, le soir uniquement</p>
               <p className="text-sm tracking-widest uppercase opacity-70 mt-4">100% fait maison</p>
             </div>
           </motion.div>

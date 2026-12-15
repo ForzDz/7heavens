@@ -94,7 +94,7 @@ const Galerie = () => {
             transition={{ delay: 0.4 }}
             className="text-white/90 max-w-2xl mx-auto"
           >
-            Découvrez l'atmosphère unique de 7 Heavens à travers nos photos. 
+            Découvrez l'atmosphère unique du 7 Heavens à travers nos photos. 
             Une invitation visuelle à notre table.
           </motion.p>
         </div>

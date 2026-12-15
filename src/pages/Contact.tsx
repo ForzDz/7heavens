@@ -110,11 +110,11 @@ const Contact = () => {
 
     // Créer le message formaté pour WhatsApp
     const whatsappMessage = `*NOUVEAU MESSAGE DE CONTACT - 7 HEAVENS*\n\n` +
-      `*Nom:* ${formData.name}\n` +
-      `*Email:* ${formData.email}\n` +
-      `*Sujet:* ${formData.subject}\n\n` +
+      `*Nom :* ${formData.name}\n` +
+      `*Email :* ${formData.email}\n` +
+      `*Sujet :* ${formData.subject}\n\n` +
       `--------------------------------\n` +
-      `*MESSAGE:*\n` +
+      `*MESSAGE :*\n` +
       `${formData.message}\n` +
       `--------------------------------\n\n` +
       `_Message envoyé depuis le site web_`;
@@ -146,14 +146,14 @@ const Contact = () => {
       icon: Phone,
       title: "Téléphone",
       content: site.phone.display,
-      subtext: "Disponible à tous moments",
+      subtext: "Joignable à tout moment",
       href: `tel:${site.phone.tel}`
     },
     {
       icon: Mail,
       title: "Email",
       content: site.email,
-      subtext: "Réponse sous 24h",
+      subtext: "Réponse sous 24 h",
       href: `mailto:${site.email}`
     },
     {
@@ -511,7 +511,7 @@ const Contact = () => {
                 </button>
                 
                 <p className="text-xs text-muted-foreground text-center">
-                  En cliquant sur "Envoyer sur WhatsApp", vous serez redirigé vers WhatsApp avec votre message pré-rempli.
+                  En cliquant sur « Envoyer sur WhatsApp », vous serez redirigé vers WhatsApp avec votre message pré-rempli.
                 </p>
               </form>
             </motion.div>

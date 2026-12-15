@@ -60,7 +60,6 @@ Le nom du fichier est l'`id` de la catégorie dans `src/data/menu.ts` :
 | Pâtes | `pates` |
 | Entrées | `entrees` |
 | Bruschetta | `bruschetta` |
-| Raviolis | `raviolis` |
 | Risotto | `risotto` |
 | Sandwich | `sandwich` |
 | Burger | `burger` |

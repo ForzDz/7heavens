@@ -101,7 +101,7 @@ const Footer = () => {
         {/* Bottom Bar - Centered */}
         <div className="mt-8 sm:mt-10 pt-5 sm:pt-6 border-t border-white/10 text-center">
           <p className="text-xs sm:text-sm text-gray-400 mb-2">
-            © {new Date().getFullYear()} 7Heavens Restaurant. Tous droits réservés.
+            © {new Date().getFullYear()} 7 Heavens. Tous droits réservés.
           </p>
           <ItalianFlagBar className="justify-center" />
         </div>

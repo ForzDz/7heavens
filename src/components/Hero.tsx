@@ -12,7 +12,7 @@ const Hero = () => {
         <ResponsiveImage
           priority
           photo={sitePhotos.accueil}
-          alt="7 Heavens Restaurant Interior"
+          alt="Salle du restaurant 7 Heavens"
           className="w-full h-full object-cover"
         />
         <div className="hero-overlay absolute inset-0" />

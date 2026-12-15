@@ -337,4 +337,13 @@ Ces décisions remplacent les recommandations correspondantes plus haut dans le 
   | `/galerie` | 87, LCP 3,8 s | **99, LCP 1,8 s** | 100 |
   | `/contact` | — | **99, LCP 1,9 s** | 100 (95 avant) |
 
-*Étapes 0 à 7 faites. Rien n'est mergé : la production reste sur main@678207d jusqu'à ta validation.*
+## Suivi — Étape 8 : nouvelle carte du client
+
+- **Carte** : `src/data/menu.ts` reprend la carte nettoyée du client (fichier `menu-7heavens-final.md`, non versionné) : 7 catégories de plats, 48 plats, noms, prix et descriptions à l'identique. Boissons inchangées (45 boissons, mêmes prix), orthographe corrigée.
+- **Raviolis supprimés** : catégorie, photo de catégorie, 7 photos de la galerie (4 nommées `raviolis-*` et 3 numérotées : `8`, `13`, `14`, vérifiées à l'œil). Le JSON-LD et le sitemap suivent tout seuls. Plus aucune occurrence de « ravioli » dans le projet.
+- **Note sous Pâtes supprimée.**
+- **Description SEO de l'accueil réécrite** (I3 réglé) : plus de pizzas. Mot-clé « pizzeria oran » retiré.
+- **Textes corrigés** : horaires de l'accueil (« Ouvert », vendredi le soir uniquement au lieu de « service continu le week-end »), footer, Contact, Galerie, Réservation, texte alternatif du hero.
+- **Photos de catégorie à remplacer** : `plats` (côtelettes d'agneau, retirées de la carte) et `bruschetta` (bruschetta pêche-feta, retirée de la carte).
+
+*Étapes 0 à 8 faites. Rien n'est mergé : la production reste sur main@678207d jusqu'à ta validation.*

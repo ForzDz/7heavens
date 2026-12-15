@@ -76,13 +76,13 @@ const Reservation = () => {
     // Create a stylized message
     // Simplified text-only version to avoid any encoding compatibility issues
     const rawMessage = `*NOUVELLE RÉSERVATION - 7 HEAVENS*\n\n` +
-      `*Date:* ${formattedDate}\n` +
-      `*Heure:* ${time}\n` +
-      `*Couverts:* ${guests}\n\n` +
+      `*Date :* ${formattedDate}\n` +
+      `*Heure :* ${time}\n` +
+      `*Couverts :* ${guests}\n\n` +
       `--------------------------------\n` +
       `*COORDONNÉES CLIENT*\n` +
-      `*Nom:* ${formData.name}\n` +
-      `*Tél:* ${formData.phone}\n` +
+      `*Nom :* ${formData.name}\n` +
+      `*Tél :* ${formData.phone}\n` +
       `--------------------------------\n\n` +
       `En attente de confirmation...`;
 
@@ -354,7 +354,7 @@ const Reservation = () => {
                     <div className="mt-8 pt-6 border-t border-border">
                         <div className="rounded-xl bg-secondary/50 p-4 border border-border/50">
                             <p className="text-xs text-muted-foreground leading-relaxed">
-                                <span className="font-bold text-foreground">Note:</span> Votre table sera réservée pendant 1h30. Merci d'arriver à l'heure.
+                                <span className="font-bold text-foreground">Note :</span> Votre table sera réservée pendant 1 h 30. Merci d'arriver à l'heure.
                             </p>
                         </div>
                     </div>
