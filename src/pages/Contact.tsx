@@ -217,11 +217,11 @@ const Contact = () => {
               const CardContent = (
                 <div className="h-full">
                   <div className="w-14 h-14 rounded-full gold-gradient flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300">
-                    <info.icon size={24} className="text-foreground" />
+                    <info.icon size={24} className="text-foreground" aria-hidden="true" />
                   </div>
-                  <h3 className="font-serif text-lg font-semibold text-foreground mb-2">
+                  <h2 className="font-serif text-lg font-semibold text-foreground mb-2">
                     {info.title}
-                  </h3>
+                  </h2>
                   <p className="text-foreground font-medium">{info.content}</p>
                   <p className="text-muted-foreground text-sm mt-1">{info.subtext}</p>
                 </div>

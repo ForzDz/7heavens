@@ -6,7 +6,7 @@ import ResponsiveImage from "./ResponsiveImage";
 
 const Hero = () => {
   return (
-    <section className="relative h-screen min-h-[600px] sm:min-h-[700px] flex items-center justify-center overflow-hidden">
+    <section className="relative h-[100svh] min-h-[600px] sm:min-h-[700px] flex items-center justify-center overflow-hidden">
       {/* Background Image */}
       <div className="absolute inset-0">
         <ResponsiveImage

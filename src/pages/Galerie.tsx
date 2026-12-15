@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X } from "lucide-react";
+import Lightbox, { type LightboxImage } from "@/components/Lightbox";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { galleryPhotos, sitePhotos, type Photo } from "virtual:photos";
@@ -34,7 +34,7 @@ const interiorImages = galleryPhotos.ambiance.map((photo) => toImage(photo, true
 const allImages = [...dishesImages, ...interiorImages];
 
 const Galerie = () => {
-  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [selectedImage, setSelectedImage] = useState<LightboxImage | null>(null);
   const [activeFilter, setActiveFilter] = useState<GalleryFilter>('all');
   const [visibleCount, setVisibleCount] = useState(12);
 
@@ -136,15 +136,17 @@ const Galerie = () => {
           >
             <AnimatePresence mode="popLayout">
               {displayedImages.slice(0, visibleCount).map((image) => (
-                <motion.div
+                <motion.button
+                  type="button"
+                  aria-label={`Agrandir la photo : ${image.alt}`}
                   key={image.photo.src}
                   layout
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.9 }}
                   transition={{ duration: 0.3 }}
-                  className="relative overflow-hidden rounded-2xl cursor-pointer group shadow-lg shadow-black/20 hover:shadow-xl hover:shadow-black/30 aspect-[4/3]"
-                  onClick={() => setSelectedImage(image.photo.src)}
+                  className="relative block w-full overflow-hidden rounded-2xl cursor-pointer group shadow-lg shadow-black/20 hover:shadow-xl hover:shadow-black/30 aspect-[4/3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+                  onClick={() => setSelectedImage({ src: image.photo.src, alt: image.alt })}
                 >
                   <ResponsiveImage
                     photo={image.photo}
@@ -159,7 +161,7 @@ const Galerie = () => {
                       {image.caption}
                     </p>
                   </div>
-                </motion.div>
+                </motion.button>
               ))}
             </AnimatePresence>
           </motion.div>
@@ -183,33 +185,7 @@ const Galerie = () => {
         </div>
       </section>
 
-      {/* Lightbox */}
-      <AnimatePresence>
-        {selectedImage && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 backdrop-blur-sm"
-            onClick={() => setSelectedImage(null)}
-          >
-            <button
-              className="absolute top-6 right-6 text-cream hover:text-gold transition-colors"
-              aria-label="Fermer"
-            >
-              <X size={32} />
-            </button>
-            <motion.img
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              src={selectedImage}
-              alt="Image agrandie"
-              className="max-w-full max-h-[90vh] object-contain rounded-xl shadow-2xl"
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <Lightbox image={selectedImage} onClose={() => setSelectedImage(null)} />
 
       <Footer />
     </main>

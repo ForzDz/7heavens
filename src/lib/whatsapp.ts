@@ -1,10 +1,7 @@
 import { site } from "@/config/site";
 
-/** Lien d'ouverture d'une discussion WhatsApp, sans message (bouton flottant). */
-export const whatsappChatUrl = `https://wa.me/${site.phone.whatsapp}`;
-
 /**
- * Lien WhatsApp avec un message pré-rempli (réservation, contact).
+ * Lien WhatsApp avec un message pré-rempli (réservation, contact, bouton flottant).
  * À ouvrir avec window.location.href : plus fiable que window.open
  * dans les navigateurs intégrés d'Instagram et TikTok.
  */

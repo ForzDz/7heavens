@@ -1,6 +1,6 @@
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { useRef, useState } from "react";
-import { X } from "lucide-react";
+import Lightbox, { type LightboxImage } from "@/components/Lightbox";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ItalianFlagBar from "@/components/ItalianFlagBar";
@@ -101,7 +101,7 @@ const cssPixels = (name: string) =>
 
 const Menu = () => {
   const [activeCategoryId, setActiveCategoryId] = useState<string>(menu[0]?.id ?? "");
-  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [selectedImage, setSelectedImage] = useState<LightboxImage | null>(null);
   const chipsBarRef = useRef<HTMLElement>(null);
   const chipsRowRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -238,7 +238,7 @@ const Menu = () => {
                   type="button"
                   aria-label={`Agrandir la photo : ${category.title}`}
                   className="block w-full mb-8 sm:mb-12 rounded-2xl overflow-hidden shadow-2xl cursor-pointer group"
-                  onClick={() => setSelectedImage(photo.src)}
+                  onClick={() => setSelectedImage({ src: photo.src, alt: category.title })}
                 >
                   <div className="relative w-full h-64 sm:h-80 md:h-96 overflow-hidden bg-neutral-900/50">
                     <ResponsiveImage
@@ -278,34 +278,7 @@ const Menu = () => {
 
       <Footer />
 
-      {/* Lightbox for Menu Images */}
-      <AnimatePresence>
-        {selectedImage && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] bg-black/95 flex items-center justify-center p-4"
-            onClick={() => setSelectedImage(null)}
-          >
-            <button
-              className="absolute top-6 right-6 text-white hover:text-gold transition-colors p-2"
-              aria-label="Fermer"
-            >
-              <X size={32} />
-            </button>
-            <motion.img
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              src={selectedImage}
-              alt="Plat agrandi"
-              className="max-w-full max-h-[90vh] object-contain rounded-xl shadow-2xl"
-              onClick={(e) => e.stopPropagation()}
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <Lightbox image={selectedImage} onClose={() => setSelectedImage(null)} />
     </main>
   );
 };

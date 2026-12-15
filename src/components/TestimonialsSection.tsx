@@ -94,26 +94,34 @@ const TestimonialsSection = () => {
             <button
               onClick={prevTestimonial}
               className="w-12 h-12 rounded-full border border-gold/30 flex items-center justify-center text-gold hover:bg-gold hover:text-black transition-all"
-              aria-label="Previous testimonial"
+              aria-label="Avis précédent"
             >
               <ChevronLeft size={20} />
             </button>
-            <div className="flex items-center gap-2">
+            {/* Zone de toucher de 24 px autour de chaque point (le point reste petit). */}
+            <div className="flex items-center">
               {testimonials.map((_, index) => (
                 <button
                   key={index}
+                  type="button"
                   onClick={() => setCurrentIndex(index)}
-                  className={`w-2 h-2 rounded-full transition-all ${
-                    index === currentIndex ? "bg-gold w-6" : "bg-white/20"
-                  }`}
-                  aria-label={`Go to testimonial ${index + 1}`}
-                />
+                  className="flex h-6 min-w-6 items-center justify-center px-1"
+                  aria-label={`Voir l'avis ${index + 1}`}
+                  aria-current={index === currentIndex ? "true" : undefined}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`h-2 rounded-full transition-all ${
+                      index === currentIndex ? "bg-gold w-6" : "bg-white/20 w-2"
+                    }`}
+                  />
+                </button>
               ))}
             </div>
             <button
               onClick={nextTestimonial}
               className="w-12 h-12 rounded-full border border-gold/30 flex items-center justify-center text-gold hover:bg-gold hover:text-black transition-all"
-              aria-label="Next testimonial"
+              aria-label="Avis suivant"
             >
               <ChevronRight size={20} />
             </button>
