@@ -12,26 +12,26 @@ interface Options {
  * Précharge depuis index.html ce qui serait sinon découvert tard :
  * - les deux polices du premier affichage (sinon trouvées seulement après le CSS) ;
  * - le JS de la page ouverte quand elle est chargée en différé (sinon demandé après le JS principal).
- * Ajouté au build seulement.
+ * Inséré à la place de <!-- preload:critical --> (index.html, avant la feuille de style : un script
+ * placé après attendrait son chargement pour s'exécuter). Au build seulement.
  */
+const MARKER = "<!-- preload:critical -->";
+
 export default function preload({ lazyRoutes, fonts }: Options): Plugin {
   return {
     name: "critical-preload",
     apply: "build",
-    transformIndexHtml(_html, ctx) {
+    transformIndexHtml(html, ctx) {
       const bundle = ctx.bundle as OutputBundle | undefined;
       if (!bundle) return;
+      if (!html.includes(MARKER)) throw new Error(`[preload] Repère ${MARKER} absent de index.html`);
       const files = Object.values(bundle);
       const chunks = files.filter((file): file is OutputChunk => file.type === "chunk");
 
       const fontTags = fonts.map((prefix) => {
         const asset = files.find((file) => file.type === "asset" && file.fileName.startsWith(`assets/${prefix}-`));
         if (!asset) throw new Error(`[preload] Police introuvable dans le build : ${prefix}`);
-        return {
-          tag: "link",
-          attrs: { rel: "preload", as: "font", type: "font/woff2", href: `/${asset.fileName}`, crossorigin: "" },
-          injectTo: "head" as const,
-        };
+        return `<link rel="preload" as="font" type="font/woff2" href="/${asset.fileName}" crossorigin>`;
       });
 
       // Fichiers déjà chargés au démarrage (point d'entrée et ses imports statiques).
@@ -62,7 +62,7 @@ export default function preload({ lazyRoutes, fonts }: Options): Plugin {
         `if(!f)return;f.forEach(function(h){var l=document.createElement("link");l.rel="modulepreload";` +
         `l.crossOrigin="";l.href=h;document.head.appendChild(l)})})()`;
 
-      return [...fontTags, { tag: "script", children: script, injectTo: "head" as const }];
+      return html.replace(MARKER, () => [...fontTags, `<script>${script}</script>`].join("\n    "));
     },
   };
 }
