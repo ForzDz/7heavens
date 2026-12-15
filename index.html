@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!-- preload:critical -->
     <!-- photos:preload -->
-    <title>7 Heavens | Restaurant Italien Gastronomique à Oran</title>
-    <meta name="description" content="Découvrez le 7 Heavens, restaurant italien de prestige à Oran. Pâtes fraîches, pizzas artisanales, et ambiance raffinée au %SITE_STREET%. Réservez votre table maintenant.">
+    <!-- Titre, description (src/config/seo.ts) et JSON-LD, insérés par plugins/seo.ts -->
+    <!-- seo:head -->
     <meta name="author" content="7 Heavens Restaurant" />
     <meta name="keywords" content="restaurant oran, restaurant italien oran, pizzeria oran, meilleur restaurant oran, 7 heavens, gastronomie italienne, sortie oran, diner oran">
     <meta name="robots" content="index, follow">
@@ -14,10 +14,13 @@
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="restaurant.restaurant" />
-    <meta property="og:url" content="https://7heavens.dz/" />
     <meta property="og:title" content="7 Heavens | Excellence Italienne à Oran" />
     <meta property="og:description" content="Une expérience culinaire unique au cœur d'Oran. Savourez l'Italie dans un cadre luxueux et chaleureux." />
-    <meta property="og:image" content="https://storage.googleapis.com/gpt-engineer-file-uploads/CxSSvp2jStbTlZOJG7K8RUZTbJ52/social-images/social-1765636221328-LOGO (2).jpg">
+    <meta property="og:image" content="%SITE_URL%/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Logo du restaurant 7 Heavens" />
+    <meta property="og:site_name" content="7 Heavens" />
     <meta property="og:locale" content="fr_FR" />
     <meta property="business:contact_data:street_address" content="%SITE_STREET%" />
     <meta property="business:contact_data:locality" content="%SITE_CITY%" />
@@ -26,14 +29,15 @@
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:url" content="https://7heavens.dz/" />
     <meta name="twitter:title" content="7 Heavens | Excellence Italienne à Oran" />
     <meta name="twitter:description" content="Une expérience culinaire unique au cœur d'Oran. Savourez l'Italie dans un cadre luxueux et chaleureux." />
-    <meta name="twitter:image" content="https://storage.googleapis.com/gpt-engineer-file-uploads/CxSSvp2jStbTlZOJG7K8RUZTbJ52/social-images/social-1765636221328-LOGO (2).jpg">
+    <meta name="twitter:image" content="%SITE_URL%/og-image.jpg" />
 
-    <link rel="canonical" href="https://7heavens.dz" />
-    <link rel="icon" type="image/x-icon" href="https://storage.googleapis.com/gpt-engineer-file-uploads/CxSSvp2jStbTlZOJG7K8RUZTbJ52/uploads/1765636190285-LOGO (2).jpg">
-</head>
+    <!-- canonical et og:url : ajoutés pour chaque page par src/components/PageMeta.tsx -->
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/png" href="/icon-192.png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  </head>
 
   <body>
     <div id="root"></div>

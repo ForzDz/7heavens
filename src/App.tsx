@@ -8,6 +8,7 @@ import { lazyPage } from "./lib/lazyPage";
 import FloatingWhatsApp from "./components/FloatingWhatsApp";
 
 import ScrollToTop from "./components/ScrollToTop";
+import PageMeta from "./components/PageMeta";
 
 // /menu (QR code) est dans le JS principal. Les autres pages sont chargées à la demande ;
 // celle qu'on ouvre directement est préchargée depuis index.html (plugins/preload.ts,
@@ -24,6 +25,7 @@ const App = () => (
     <Toaster />
     <BrowserRouter>
       <ScrollToTop />
+      <PageMeta />
       {/* Pendant le chargement d'une page : rien (le fond du site est déjà sombre). */}
       <Suspense fallback={null}>
         <Routes>

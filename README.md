@@ -37,8 +37,10 @@ npm run preview  # sert dist/ en local
 | Plats, descriptions, prix, catégories | `src/data/menu.ts` |
 | Téléphone, WhatsApp, email, adresse, horaires, réseaux sociaux, URL du site | `src/config/site.ts` |
 | Toutes les photos | dossier `photos/` (voir ci-dessous) |
+| Titre et description de chaque page (onglet, résultats Google) | `src/config/seo.ts` |
+| Image d'aperçu des partages (WhatsApp, Facebook) et icônes | `public/og-image.jpg` (1200 × 630), `public/favicon.ico`, `public/apple-touch-icon.png`, `public/icon-192.png` |
 
-Rien d'autre à toucher pour mettre à jour le contenu. Les prix sont des nombres en dinars (`1500` s'affiche « 1500 DA »). `index.html` (balises meta) reprend aussi le téléphone et l'adresse de `site.ts` au moment du build.
+Rien d'autre à toucher pour mettre à jour le contenu. Les prix sont des nombres en dinars (`1500` s'affiche « 1500 DA »). `index.html` (balises meta) reprend aussi le téléphone et l'adresse de `site.ts` au moment du build. Le sitemap (`sitemap.xml`) et les données pour Google (JSON-LD : restaurant, horaires, carte et prix) sont générés au build depuis `site.ts`, `seo.ts` et `menu.ts` : rien à mettre à jour à la main. Une nouvelle page s'ajoute dans `seo.ts` (et dans `src/config/routes.ts` si elle est chargée à la demande).
 
 ## Ajouter ou remplacer une photo
 

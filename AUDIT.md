@@ -304,4 +304,14 @@ Ces décisions remplacent les recommandations correspondantes plus haut dans le 
   | `/` | 73, LCP 8,4 s | 97, LCP 1,7 s | **99, LCP 1,0 s** |
   | `/menu` | 82, LCP 4,7 s | 95, LCP 2,7 s | **99, LCP 1,9 s** |
 
-*Étapes 0 à 5 faites ; étape 6 en attente de validation.*
+## Suivi — Étape 6 : SEO (sans prérendu)
+
+- **Adresse canonique** (C5) : `canonical` et `og:url` pointent vers `https://7-heavens.netlify.app` + le chemin de la page (`/menu`, `/galerie`…), y compris depuis le deploy preview. Ils sont posés par React (`src/components/PageMeta.tsx`) à chaque changement de page : `index.html` est le même fichier pour toutes les adresses, un canonical écrit en dur aurait déclaré toutes les pages comme copies de l'accueil. `/menu/` (avec barre finale) donne bien `…/menu`.
+- **Titre et description par page** : `src/config/seo.ts`. La description de l'accueil est **celle d'origine, inchangée** (elle cite encore des pizzas, I3) : à réécrire avec le nouveau contenu du client. Les autres pages ont une description courte et factuelle.
+- **Image d'aperçu et icônes** (C5) : plus rien chez Lovable. `og-image.jpg` 1200 × 630 (logo sur fond noir, 14 Ko), `favicon.ico` (aile du logo, 16 et 32 px), `apple-touch-icon.png` 180 px, `icon-192.png`. Générées depuis `src/assets/logo.webp`. Pas de 512 px : sans PWA, rien ne l'utilise.
+- **JSON-LD** : un bloc `Restaurant` (adresse, téléphone, email, horaires avec le vendredi 18h–23h, réseaux, gamme de prix calculée depuis la carte) et sa carte `Menu` (10 sections, 96 plats avec leur prix en DZD), générés au build depuis `site.ts` et `menu.ts`. Quand le client change la carte, le JSON-LD suit tout seul. Il ajoute 17 Ko au HTML (3 Ko compressé).
+- **`sitemap.xml`** généré au build (les 5 pages), référencé dans `robots.txt` (simplifié : une seule règle pour tous les robots).
+- **404 en français** : page « Page introuvable » avec la navbar, le footer et deux boutons (menu, accueil), `noindex`, sans canonical. Limite sans prérendu : Netlify répond toujours **200** (règle SPA). Un vrai code 404 demanderait de lister les 5 pages dans `netlify.toml` : non fait, pour ne prendre aucun risque sur la règle qui sert `/menu`.
+- **Limite connue sans prérendu** : les robots qui n'exécutent pas le JavaScript (aperçus WhatsApp, Facebook) voient le titre, la description et l'image de l'accueil, quelle que soit la page partagée. Google, lui, exécute le JavaScript et voit les bonnes balises.
+
+*Étapes 0 à 6 faites ; étape 7 en attente de validation.*
