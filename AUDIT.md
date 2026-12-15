@@ -288,4 +288,20 @@ Ces décisions remplacent les recommandations correspondantes plus haut dans le 
 - **Moins d'effets** (I10) : plus de `backdrop-blur` dans la page (23 éléments avant, il reste celui de la navbar, commune à tout le site), plus d'animation par plat ni d'animation horizontale. `<MotionConfig reducedMotion="user">` pour tout le site, et défilement doux désactivé si le téléphone demande moins d'animations.
 - **Nettoyage** (N6) : `splitLabel` et `gridGapBefore` retirés de `menu.ts` (plus de case vide codée en dur). La photo de catégorie est un vrai bouton (« Agrandir la photo : … »).
 
-*Étapes 0 à 4 faites ; étape 5 en attente de validation.*
+## Suivi — Étape 5 : performance et infra
+
+- **Cache** (C3) : `/assets/*` (fichiers hashés : JS, CSS, images, polices) en `public, max-age=31536000, immutable`. `index.html` et toutes les routes gardent le défaut Netlify `max-age=0, must-revalidate`. Pas de `Cache-Control` sur `/*` : Netlify fusionnerait les deux règles. Vérifié par `curl` sur le deploy preview.
+- **En-têtes de sécurité** (I17, sans CSP) : `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, `Permissions-Policy` (caméra, micro, géolocalisation, paiement, USB coupés). Vérifiés sur toutes les réponses. Aucun secret dans le code, pas de source maps en production.
+- **Polices auto-hébergées** (I9) : Inter et Playfair Display en version variable (`@fontsource-variable`, un fichier par police pour toutes les graisses), seulement le sous-ensemble « latin » téléchargé (48 + 38 Ko), préchargées depuis `index.html`. Plus aucune requête vers Google Fonts. L'italique de Playfair, jamais utilisé, n'est plus chargé.
+- **Pages à la demande** (I8) : `React.lazy` pour Accueil, Réservation, Galerie, Contact et 404. `/menu` reste dans le JS principal, qui passe de 164 à 64 Ko (Réservation et son calendrier, 70 Ko, ne sont plus chargés par le QR code). `plugins/preload.ts` précharge depuis `index.html` le JS de la page ouverte, en même temps que le JS principal (vérifié dans la trace PageSpeed : tout démarre à la même milliseconde). Liste des pages dans `src/config/routes.ts`.
+- **Après un nouveau déploiement**, un visiteur dont la page était ouverte demanderait un ancien fichier JS disparu : la page se recharge une fois (`src/lib/lazyPage.ts`). Testé en masquant un fichier.
+- **Navbar** (I11) : un seul écouteur de scroll pour toute la vie du composant, passif, au plus un calcul par image. Comportement inchangé (masquée en descendant, visible en remontant).
+- **Non fait** : `LazyMotion` (framer-motion reste chargé en entier, ~90 Ko gzip), hors du périmètre demandé pour cette étape.
+- **Mesures PageSpeed mobile** (deploy preview) :
+
+  | Page | Avant la refonte | Fin étape 4 | Fin étape 5 |
+  |---|---|---|---|
+  | `/` | 73, LCP 8,4 s | 97, LCP 1,7 s | **99, LCP 1,0 s** |
+  | `/menu` | 82, LCP 4,7 s | 95, LCP 2,7 s | **99, LCP 1,9 s** |
+
+*Étapes 0 à 5 faites ; étape 6 en attente de validation.*
