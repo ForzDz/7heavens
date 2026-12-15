@@ -18,31 +18,33 @@ const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isVisible, setIsVisible] = useState(true);
-  const [lastScrollY, setLastScrollY] = useState(0);
   const location = useLocation();
 
+  // Un seul écouteur pour toute la vie du composant, passif, et au plus un calcul par image (rAF).
+  // React ignore les setState qui ne changent rien : pas de re-rendu pendant le défilement.
   useEffect(() => {
-    const handleScroll = () => {
+    let lastScrollY = window.scrollY;
+    let frame = 0;
+
+    const update = () => {
+      frame = 0;
       const currentScrollY = window.scrollY;
-      
-      // Update scrolled state
       setIsScrolled(currentScrollY > 50);
-      
-      // Hide navbar when scrolling down, show when scrolling up
-      if (currentScrollY > lastScrollY && currentScrollY > 100) {
-        // Scrolling down & past 100px
-        setIsVisible(false);
-      } else {
-        // Scrolling up or at top
-        setIsVisible(true);
-      }
-      
-      setLastScrollY(currentScrollY);
+      // Masquée en descendant (au-delà de 100 px), visible en remontant ou en haut de page.
+      setIsVisible(!(currentScrollY > lastScrollY && currentScrollY > 100));
+      lastScrollY = currentScrollY;
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
     };
 
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [lastScrollY]);
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
 
   useEffect(() => {
     setIsMobileMenuOpen(false);

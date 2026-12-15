@@ -2,6 +2,8 @@ import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import photos from "./plugins/photos";
+import preload from "./plugins/preload";
+import { lazyRoutes } from "./src/config/routes";
 import { heroByRoute, sitePhotoNames } from "./src/config/photos";
 import { site } from "./src/config/site";
 import { menu } from "./src/data/menu";
@@ -31,6 +33,7 @@ export default defineConfig({
     react(),
     siteHtmlPlaceholders(),
     photos({ menuIds: menu.map(({ id }) => id), siteNames: [...sitePhotoNames], heroByRoute }),
+    preload({ lazyRoutes, fonts: ["inter-latin-wght-normal", "playfair-display-latin-wght-normal"] }),
   ],
   build: {
     minify: 'terser',

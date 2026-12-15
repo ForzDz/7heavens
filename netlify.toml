@@ -9,7 +9,19 @@
   to = "/index.html"
   status = 200
 
+# En-têtes de sécurité simples, sur toutes les réponses (pas de CSP : décision de périmètre).
 [[headers]]
   for = "/*"
   [headers.values]
-    Cache-Control = "public, max-age=0, must-revalidate"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "DENY"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+
+# Fichiers générés par Vite : leur nom contient un hash, ils ne changent jamais.
+# index.html et les routes gardent le défaut Netlify (max-age=0, must-revalidate) :
+# pas de Cache-Control sur /* car Netlify fusionnerait les deux règles.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
