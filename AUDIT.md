@@ -265,4 +265,16 @@ Ces décisions remplacent les recommandations correspondantes plus haut dans le 
 - **Vérifié** : mise en page identique avant/après sur les 5 routes en 375 et 1280 px, et pour les 10 catégories du menu ; remplacement à chaud d'une photo (`Plats.JPG` à la place de `plats.webp`) en dev.
 - **Bug trouvé sur Netlify et corrigé** : deux photos identiques converties en même temps écrivaient le même fichier de cache, ce qui l'abîmait (build du deploy preview en échec). Chaque contenu n'est plus converti qu'une fois par lancement, le cache est écrit de façon atomique, et un cache abîmé est régénéré.
 
+- **Accueil, cause du LCP de 8,4 s** (trace PageSpeed) : l'élément LCP est le titre « Cuisine Italienne d'Exception », pas la photo plein écran (que Chrome ne retient pas). Il apparaissait en fondu, et un texte en fondu n'est compté qu'en fin de fondu : 0,8 s après le premier affichage. Pendant ce temps démarraient la carte Google Maps (~500 Ko de JS, malgré `loading="lazy"`, car Chrome charge les iframes très en avance) et d'autres requêtes, toutes comptées dans le LCP simulé. Corrections : titre sans fondu (il garde son glissement), carte montée seulement à 300 px de l'écran (`<MapEmbed>`, accueil et Contact).
+- **Mesures PageSpeed mobile sur le deploy preview** (une mesure par page) :
+
+  | Page | Avant (prod) | Après |
+  |---|---|---|
+  | `/` | 73, LCP 8,4 s | **97, LCP 1,7 s** |
+  | `/menu` | 82, LCP 4,7 s | **95, LCP 2,6 s** |
+  | `/galerie` | 87, LCP 3,8 s | **96, LCP 2,6 s** |
+
+  Le deploy preview charge en plus la barre d'outils Netlify (~330 Ko de JS), absente en production : les chiffres réels devraient être au moins aussi bons.
+- **Reste pour l'étape 5** : Google Fonts toujours chargées par `@import` (chaîne CSS → CSS Google → polices), `Cache-Control: max-age=0` sur les fichiers hashés, JS non découpé par page (~340 Ko inutilisés sur l'accueil).
+
 *Étapes 0 à 3 faites ; étape 4 en attente de validation.*
