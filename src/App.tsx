@@ -1,5 +1,6 @@
 import { Toaster } from "@/components/ui/toaster";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { MotionConfig } from "framer-motion";
 import Index from "./pages/Index";
 import Menu from "./pages/Menu";
 import Reservation from "./pages/Reservation";
@@ -12,7 +13,8 @@ import FloatingWhatsApp from "./components/FloatingWhatsApp";
 import ScrollToTop from "./components/ScrollToTop";
 
 const App = () => (
-  <>
+  // reducedMotion="user" : si le téléphone demande moins d'animations, plus de mouvements (fondus seulement).
+  <MotionConfig reducedMotion="user">
     <Toaster />
     <BrowserRouter>
       <ScrollToTop />
@@ -27,7 +29,7 @@ const App = () => (
       </Routes>
       <FloatingWhatsApp />
     </BrowserRouter>
-  </>
+  </MotionConfig>
 );
 
 export default App;

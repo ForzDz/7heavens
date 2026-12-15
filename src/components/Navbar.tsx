@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X, Instagram, Facebook } from "lucide-react";
@@ -48,9 +48,28 @@ const Navbar = () => {
     setIsMobileMenuOpen(false);
   }, [location.pathname]);
 
+  // Hauteur de la navbar publiée pour les éléments collants (barre des catégories du menu) :
+  // --navbar-height = hauteur réelle, --navbar-offset = espace qu'elle occupe (0 quand elle est masquée).
+  const navRef = useRef<HTMLElement>(null);
+  const [navHeight, setNavHeight] = useState(0);
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    const observer = new ResizeObserver(() => setNavHeight(nav.offsetHeight));
+    // border-box : la navbar change de hauteur par son padding (py-5 → py-3), invisible en content-box.
+    observer.observe(nav, { box: "border-box" });
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    const root = document.documentElement.style;
+    root.setProperty("--navbar-height", `${navHeight}px`);
+    root.setProperty("--navbar-offset", `${isVisible ? navHeight : 0}px`);
+  }, [navHeight, isVisible]);
+
   return (
     <>
       <motion.nav
+        ref={navRef}
         initial={{ y: -100 }}
         animate={{ y: isVisible ? 0 : -100 }}
         transition={{ duration: 0.3, ease: "easeInOut" }}

@@ -277,4 +277,15 @@ Ces décisions remplacent les recommandations correspondantes plus haut dans le 
   Le deploy preview charge en plus la barre d'outils Netlify (~330 Ko de JS), absente en production : les chiffres réels devraient être au moins aussi bons.
 - **Reste pour l'étape 5** : Google Fonts toujours chargées par `@import` (chaîne CSS → CSS Google → polices), `Cache-Control: max-age=0` sur les fichiers hashés, JS non découpé par page (~340 Ko inutilisés sur l'accueil).
 
-*Étapes 0 à 3 faites ; étape 4 en attente de validation.*
+## Suivi — Étape 4 : menu mobile
+
+- **Barre des catégories réellement collante** (C1). Deux causes trouvées, pas une : `overflow-x: hidden` sur `<main>` **et** sur `body` (`index.css`), qui faisaient chacun de leur élément un conteneur de défilement. Remplacés par `overflow-x: clip` (`hidden` gardé en repli pour les navigateurs qui ne connaissent pas `clip`). Aucune page ne défile horizontalement à 375 px.
+- **Rangée unique de puces qui défile horizontalement** : 57 px de haut à 360, 375 et 414 px (241 px avant, 4 rangées et une case vide). Sur ordinateur, grille 5 + 5. La puce choisie est centrée dans la rangée.
+- **La barre suit la navbar**, qui se masque quand on descend et revient quand on remonte : la navbar publie sa hauteur (`--navbar-height`, `--navbar-offset`), la barre s'y colle (0 px navbar masquée, 73 px navbar visible).
+- **Changement de catégorie** : si on était descendu dans la liste, retour au début de la nouvelle catégorie, titre à 16 px sous la barre. Affichage immédiat avec un fondu de 0,2 s (plus d'`AnimatePresence mode="wait"`, qui attendait la sortie de l'ancienne catégorie).
+- **Boissons en liste compacte** « nom … prix » (N12) : automatique pour toute liste sans description. La précision entre parenthèses (« café avec mousse de lait ») passe en dessous, en gris. Les articles ne sont plus des `<h3>`, mais des `<li>`.
+- **Types de pâtes visibles sur mobile** (N11), sous le titre de la catégorie.
+- **Moins d'effets** (I10) : plus de `backdrop-blur` dans la page (23 éléments avant, il reste celui de la navbar, commune à tout le site), plus d'animation par plat ni d'animation horizontale. `<MotionConfig reducedMotion="user">` pour tout le site, et défilement doux désactivé si le téléphone demande moins d'animations.
+- **Nettoyage** (N6) : `splitLabel` et `gridGapBefore` retirés de `menu.ts` (plus de case vide codée en dur). La photo de catégorie est un vrai bouton (« Agrandir la photo : … »).
+
+*Étapes 0 à 4 faites ; étape 5 en attente de validation.*

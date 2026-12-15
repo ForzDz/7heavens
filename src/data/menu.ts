@@ -2,6 +2,7 @@
  * Carte du restaurant : source unique des plats, descriptions et prix.
  *
  * - L'ordre des catégories ici = l'ordre des boutons sur /menu.
+ * - Une liste sans aucune description (ex. boissons) s'affiche en liste compacte « nom … prix ».
  * - `id` : identifiant technique stable (ne pas le traduire ni le changer à la légère).
  *   C'est aussi le nom de la photo : `photos/menu/<id>.jpg` (voir README).
  * - `price` : en dinars, nombre entier (affiché "1500 DA" par formatPrice).
@@ -30,12 +31,8 @@ export interface MenuCategory {
   icon: string;
   /** Cadrage de la photo. "contain" pour les visuels à ne pas recadrer (affiches, détourés). Défaut : "cover". */
   imageFit?: "cover" | "contain";
-  /** Précision affichée à côté du titre (ex. types de pâtes). */
+  /** Précision affichée sous le titre (ex. types de pâtes). */
   note?: string;
-  /** Libellé du bouton coupé sur deux lignes sur mobile (ex. "Boissons / Chaudes"). */
-  splitLabel?: boolean;
-  /** Case vide insérée avant ce bouton dans la grille des catégories. */
-  gridGapBefore?: boolean;
   items: MenuItem[];
   subcategories?: MenuSubcategory[];
 }
@@ -159,8 +156,6 @@ export const menu: MenuCategory[] = [
     title: "Boissons Chaudes",
     icon: "☕",
     imageFit: "contain",
-    splitLabel: true,
-    gridGapBefore: true,
     items: [],
     subcategories: [
       {
@@ -194,7 +189,6 @@ export const menu: MenuCategory[] = [
     title: "Boissons Fraîches",
     icon: "🍹",
     imageFit: "contain",
-    splitLabel: true,
     items: [],
     subcategories: [
       {
