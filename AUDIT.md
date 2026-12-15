@@ -327,4 +327,14 @@ Ces décisions remplacent les recommandations correspondantes plus haut dans le 
 - **Hero de l'accueil** (N13) : `h-screen` → `h-[100svh]`, la hauteur ne saute plus quand la barre d'adresse du téléphone apparaît.
 - **Non fait, en attente du client** : témoignages, chiffres « 1000+ clients », horaires contradictoires de la carte Contact (I2), adresse du footer.
 
+- **Mesures PageSpeed mobile, fin de la refonte** (adresse figée du déploiement de l'étape 7, sans l'outil de relecture que Netlify injecte dans les deploy previews : cet outil s'affiche avant la page et fausse le LCP de l'accueil sur l'adresse `deploy-preview-1`) :
+
+  | Page | Avant la refonte | Fin étape 7 | Accessibilité |
+  |---|---|---|---|
+  | `/` | 73, LCP 8,4 s | **100, LCP 0,9 s** | 100 |
+  | `/menu` | 82, LCP 4,7 s | **99, LCP 1,9 s** | 100 |
+  | `/reservation` | — | **99, LCP 1,9 s** | 100 (93 avant) |
+  | `/galerie` | 87, LCP 3,8 s | **99, LCP 1,8 s** | 100 |
+  | `/contact` | — | **99, LCP 1,9 s** | 100 (95 avant) |
+
 *Étapes 0 à 7 faites. Rien n'est mergé : la production reste sur main@678207d jusqu'à ta validation.*
