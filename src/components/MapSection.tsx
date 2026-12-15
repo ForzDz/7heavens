@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { MapPin } from "lucide-react";
 import { site, fullAddress } from "@/config/site";
+import MapEmbed from "./MapEmbed";
 
 const MapSection = () => {
   return (
@@ -43,16 +44,7 @@ const MapSection = () => {
            transition={{ duration: 0.5 }}
            className="rounded-2xl overflow-hidden shadow-xl border-2 border-gold/10 h-[400px] sm:h-[500px]"
         >
-          <iframe
-            src={site.maps.embedUrl}
-            width="100%"
-            height="100%"
-            style={{ border: 0 }}
-            allowFullScreen
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-            title="Localisation 7 Heavens Oran"
-          />
+          <MapEmbed />
         </motion.div>
       </div>
     </section>

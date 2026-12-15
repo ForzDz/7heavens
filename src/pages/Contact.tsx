@@ -9,6 +9,7 @@ import ResponsiveImage from "@/components/ResponsiveImage";
 import TikTokIcon from "@/components/icons/TikTokIcon";
 import { site } from "@/config/site";
 import { whatsappSendUrl } from "@/lib/whatsapp";
+import MapEmbed from "@/components/MapEmbed";
 
 interface FormErrors {
   name?: string;
@@ -318,16 +319,7 @@ const Contact = () => {
                 Nous Trouver
               </h2>
               <div className="rounded-2xl overflow-hidden shadow-lg h-[400px]">
-                <iframe
-                  src={site.maps.embedUrl}
-                  width="100%"
-                  height="100%"
-                  style={{ border: 0 }}
-                  allowFullScreen
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  title="Localisation 7 Heavens Oran"
-                />
+                <MapEmbed />
               </div>
               <div className="space-y-4">
                 <p className="text-muted-foreground">
