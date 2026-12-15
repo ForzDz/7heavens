@@ -20,8 +20,8 @@ const Hero = () => {
 
       {/* Content */}
       <div className="relative z-10 container-custom text-center px-4">
-        {/* Le titre est l'élément LCP de l'accueil : il commence à apparaître dès le premier rendu.
-            Pas d'opacité 0 sur ce conteneur ni de délai sur le titre, sinon le LCP attend la fin du délai. */}
+        {/* Le titre est l'élément LCP de l'accueil (la photo plein écran n'est pas retenue par Chrome) :
+            il doit être visible dès le premier rendu. Pas d'opacité 0 sur ce conteneur ni sur le titre. */}
         <motion.div
           initial={{ y: 40 }}
           animate={{ y: 0 }}
@@ -37,9 +37,11 @@ const Hero = () => {
             Bienvenue chez
           </motion.span>
           
+          {/* Glissement sans fondu : un texte qui apparaît en fondu n'est compté par Chrome (LCP)
+              qu'à la fin du fondu, soit 0,8 s de plus mesurées par PageSpeed. */}
           <motion.h1
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={{ y: 30 }}
+            animate={{ y: 0 }}
             transition={{ duration: 0.8 }}
             className="font-serif text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-bold text-cream mb-4 sm:mb-6"
           >
