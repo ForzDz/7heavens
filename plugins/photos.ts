@@ -8,7 +8,7 @@
  */
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
-import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 import type { Plugin } from "vite";
@@ -57,43 +57,66 @@ const fail = (message: string): never => {
   throw new Error(`[photos] ${message}`);
 };
 
-async function convert(source: string, cacheDir: string): Promise<Photo> {
+type Converted = Pick<Photo, "width" | "height" | "variants">;
+
+/** Conversions d'un même lancement, par contenu : deux photos identiques ne sont converties qu'une fois. */
+type Conversions = Map<string, Promise<Converted>>;
+
+/** Résultat d'un lancement précédent (même contenu, mêmes réglages), s'il est complet et lisible. */
+async function readCache(outDir: string): Promise<Converted | null> {
+  try {
+    const info = JSON.parse(await readFile(path.join(outDir, "info.json"), "utf8")) as Converted;
+    // Le cache ne garde que les noms de fichiers : il reste valable si le projet change de dossier.
+    const variants = info.variants.map(({ file, width }) => ({ file: path.join(outDir, file), width }));
+    return variants.every(({ file }) => existsSync(file)) ? { ...info, variants } : null;
+  } catch {
+    return null; // Absent ou abîmé (build interrompu) : on reconvertit.
+  }
+}
+
+async function generate(input: Buffer, name: string, outDir: string): Promise<Converted> {
+  await mkdir(outDir, { recursive: true });
+  // autoOrient() : les photos de téléphone sont redressées d'après leur orientation EXIF.
+  const { width: sourceWidth } = (await sharp(input).metadata()).autoOrient;
+  // Jamais d'agrandissement : une photo de 900 px donne 800 et 900 px.
+  const widths = [...new Set(WIDTHS.map((width) => Math.min(width, sourceWidth)))];
+  const variants: Variant[] = [];
+  let size = { width: 0, height: 0 };
+
+  for (const width of widths) {
+    const { data, info } = await sharp(input)
+      .autoOrient()
+      .resize({ width })
+      .webp({ quality: QUALITY, effort: 5 })
+      .toBuffer({ resolveWithObject: true });
+    const file = path.join(outDir, `${slug(name) || "photo"}-${width}.webp`);
+    await writeFile(file, data);
+    variants.push({ file, width: info.width });
+    size = { width: info.width, height: info.height };
+  }
+
+  // Écrit puis renommé : un info.json n'est jamais lu à moitié écrit.
+  const infoFile = path.join(outDir, "info.json");
+  const cached = { ...size, variants: variants.map(({ file, width }) => ({ file: path.basename(file), width })) };
+  await writeFile(`${infoFile}.tmp`, JSON.stringify(cached));
+  await rename(`${infoFile}.tmp`, infoFile);
+  return { ...size, variants };
+}
+
+async function convert(source: string, cacheDir: string, conversions: Conversions): Promise<Photo> {
   const name = path.parse(source).name;
   const input = await readFile(source);
   const hash = createHash("sha256").update(input).digest("hex").slice(0, 16);
   const outDir = path.join(cacheDir, `${hash}-q${QUALITY}-${WIDTHS.join("-")}`);
-  const infoFile = path.join(outDir, "info.json");
 
-  // Déjà convertie lors d'un lancement précédent (même contenu, mêmes réglages).
-  if (existsSync(infoFile)) {
-    const info = JSON.parse(await readFile(infoFile, "utf8")) as Pick<Photo, "width" | "height" | "variants">;
-    return { name, hash, ...info };
+  let job = conversions.get(outDir);
+  if (!job) {
+    job = readCache(outDir).then((cached) => cached ?? generate(input, name, outDir));
+    conversions.set(outDir, job);
   }
 
   try {
-    await mkdir(outDir, { recursive: true });
-    // autoOrient() : les photos de téléphone sont redressées d'après leur orientation EXIF.
-    const { width: sourceWidth } = (await sharp(input).metadata()).autoOrient;
-    // Jamais d'agrandissement : une photo de 900 px donne 800 et 900 px.
-    const widths = [...new Set(WIDTHS.map((width) => Math.min(width, sourceWidth)))];
-    const variants: Variant[] = [];
-    let size = { width: 0, height: 0 };
-
-    for (const width of widths) {
-      const { data, info } = await sharp(input)
-        .autoOrient()
-        .resize({ width })
-        .webp({ quality: QUALITY, effort: 5 })
-        .toBuffer({ resolveWithObject: true });
-      const file = path.join(outDir, `${slug(name) || "photo"}-${width}.webp`);
-      await writeFile(file, data);
-      variants.push({ file, width: info.width });
-      size = { width: info.width, height: info.height };
-    }
-
-    const result = { ...size, variants };
-    await writeFile(infoFile, JSON.stringify(result));
-    return { name, hash, ...result };
+    return { name, hash, ...(await job) };
   } catch (error) {
     return fail(`Impossible de lire ${source}. Le fichier est peut-être abîmé. (${(error as Error).message})`);
   }
@@ -160,11 +183,12 @@ export default function photos({ menuIds, siteNames, heroByRoute }: Options): Pl
     if (missing.length) fail(`Photo manquante dans photos/site : ${missing.join(", ")}.`);
 
     const next = {} as Record<Folder, Photo[]>;
+    const conversions: Conversions = new Map();
     for (const folder of FOLDERS) {
       next[folder] = [];
       // Par petits lots : des photos de 10 Mo ne doivent pas saturer la mémoire.
       for (let i = 0; i < files[folder].length; i += 6) {
-        next[folder].push(...(await Promise.all(files[folder].slice(i, i + 6).map((file) => convert(file, cacheDir)))));
+        next[folder].push(...(await Promise.all(files[folder].slice(i, i + 6).map((file) => convert(file, cacheDir, conversions)))));
       }
     }
 

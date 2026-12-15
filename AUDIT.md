@@ -253,4 +253,16 @@ Ces décisions remplacent les recommandations correspondantes plus haut dans le 
 - **Incohérences conservées telles quelles** (aucun changement visuel à cette étape) et signalées par un commentaire « À VALIDER AVEC LE CLIENT » dans `site.ts` : l'adresse du footer (« Centre-ville, Oran ») et le résumé « 12h00 - 23h00, ouvert tous les jours » de la page Contact, qui contredit le vendredi 18h00 - 23h00.
 - Vérifié : rendu identique avant/après sur les 6 routes, en 375 px et en 1280 px, et pour chacune des 10 catégories du menu (texte, liens, positions et styles calculés de chaque élément). `index.html` généré identique à l'octet près, hors hash des fichiers.
 
-*Étapes 0, 1 et 2 faites ; étape 3 en attente de validation.*
+## Suivi — Étape 3 : pipeline photos et images responsives
+
+- **Dossier `photos/`** (originaux) : `menu/` (une photo par catégorie, nommée par son `id`), `galerie/plats/`, `galerie/ambiance/`, `site/` (7 photos fixes : en-têtes de page, « Notre histoire », « Réservez votre table »). Procédure complète dans le README.
+- **Conversion automatique** (`plugins/photos.ts`, plugin Vite + sharp) pendant `npm run dev` et `npm run build`, donc aussi sur Netlify : redressement EXIF, WebP 800 et 1200 px (qualité 75, jamais d'agrandissement), cache par contenu dans `node_modules/.cache/photos`. En dev, une photo déposée ou remplacée recharge la page. Build complet : ~40 s à froid, ~15 s ensuite.
+- **Erreurs explicites** qui arrêtent le build (le site en ligne n'est jamais touché) : nom inconnu, deux photos pour la même catégorie, HEIC, mauvais dossier, photo obligatoire absente, fichier illisible. Testées une par une.
+- **`<ResponsiveImage>`** partout : `srcset` 800/1200, `sizes`, `width`/`height`, `loading="lazy"` hors en-tête.
+- **LCP** : la photo d'en-tête de la page ouverte est préchargée par un petit script dans `index.html` (`fetchpriority="high"`), avant le téléchargement du JS. Sans prérendu (décision de périmètre), c'est le seul moyen de rendre cette image découvrable tôt.
+- **Doublons supprimés** de la galerie (`24` = `9`, `restaurant-interior` = `interior-1`), et détection automatique des doublons exacts à l'avenir. Les légendes techniques (`food1`, `IMG_1234`, `WhatsApp Image…`) ne sont plus affichées.
+- **Poids des images au premier affichage, mobile 375 px** : accueil 1 114 → 233 Ko, `/menu` 488 → 170 Ko, `/galerie` 1 261 → 757 Ko, `/contact` 261 → 96 Ko, `/reservation` 170 → 68 Ko. `dist/` : 20 → 14 Mo.
+- **Vérifié** : mise en page identique avant/après sur les 5 routes en 375 et 1280 px, et pour les 10 catégories du menu ; remplacement à chaud d'une photo (`Plats.JPG` à la place de `plats.webp`) en dev.
+- **Bug trouvé sur Netlify et corrigé** : deux photos identiques converties en même temps écrivaient le même fichier de cache, ce qui l'abîmait (build du deploy preview en échec). Chaque contenu n'est plus converti qu'une fois par lancement, le cache est écrit de façon atomique, et un cache abîmé est régénéré.
+
+*Étapes 0 à 3 faites ; étape 4 en attente de validation.*
