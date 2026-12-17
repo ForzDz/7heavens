@@ -1,13 +1,26 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { format } from "date-fns";
+import { format, startOfToday } from "date-fns";
 import { fr } from "date-fns/locale";
 import { Users, Phone, Mail, User, Calendar as CalendarIcon, Clock, Check } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Calendar } from "@/components/ui/calendar";
-import interior4 from "@/assets/interior-4.webp";
+import { sitePhotos } from "virtual:photos";
+import ResponsiveImage from "@/components/ResponsiveImage";
+import { site } from "@/config/site";
+import { whatsappSendUrl } from "@/lib/whatsapp";
+import { openingTimeOf, reservationSlots } from "@/lib/openingHours";
+
+/** Jours non réservables : passés, ou sans créneau restant (aujourd'hui après la dernière heure). */
+/** "Vendredi 18 décembre" */
+const dayLabel = (day: Date) => {
+  const label = format(day, "EEEE d MMMM", { locale: fr });
+  return label.charAt(0).toUpperCase() + label.slice(1);
+};
+
+const isUnavailable = (day: Date) => day < startOfToday() || reservationSlots(day).length === 0;
 
 const Reservation = () => {
   const { toast } = useToast();
@@ -21,12 +34,14 @@ const Reservation = () => {
     phone: "",
   });
 
-  const timeSlots = [
-    "12:00", "12:30", "13:00", "13:30", "14:00", "14:30",
-    "15:00", "15:30", "16:00", "16:30", "17:00", "17:30",
-    "18:00", "18:30", "19:00", "19:30", "20:00", "20:30",
-    "21:00", "21:30", "22:00", "22:30", "23:00"
-  ];
+  // Créneaux du jour choisi, d'après les horaires de site.ts (vendredi : 18h00 - 23h00).
+  const timeSlots = date ? reservationSlots(date) : [];
+
+  const selectDate = (day: Date | undefined) => {
+    setDate(day);
+    // L'heure choisie n'existe peut-être pas ce jour-là (ex. 13:00 puis vendredi).
+    if (!day || !reservationSlots(day).includes(time)) setTime("");
+  };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -34,7 +49,9 @@ const Reservation = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!date || !time) {
+    // Revérifié à l'envoi : la page a pu rester ouverte et le créneau être passé depuis.
+    if (!date || !time || !reservationSlots(date).includes(time)) {
+      setTime("");
       toast({
         title: "Date et heure requises",
         description: "Veuillez sélectionner une date et une heure pour votre réservation.",
@@ -59,21 +76,18 @@ const Reservation = () => {
     // Create a stylized message
     // Simplified text-only version to avoid any encoding compatibility issues
     const rawMessage = `*NOUVELLE RÉSERVATION - 7 HEAVENS*\n\n` +
-      `*Date:* ${formattedDate}\n` +
-      `*Heure:* ${time}\n` +
-      `*Couverts:* ${guests}\n\n` +
+      `*Date :* ${formattedDate}\n` +
+      `*Heure :* ${time}\n` +
+      `*Couverts :* ${guests}\n\n` +
       `--------------------------------\n` +
       `*COORDONNÉES CLIENT*\n` +
-      `*Nom:* ${formData.name}\n` +
-      `*Tél:* ${formData.phone}\n` +
+      `*Nom :* ${formData.name}\n` +
+      `*Tél :* ${formData.phone}\n` +
       `--------------------------------\n\n` +
       `En attente de confirmation...`;
 
-    const encodedMessage = encodeURIComponent(rawMessage);
-
-    // WhatsApp number: 213542552188
-    // Use window.location.href instead of window.open for better compatibility with in-app browsers (TikTok, Instagram)
-    window.location.href = `https://api.whatsapp.com/send?phone=213542552188&text=${encodedMessage}`;
+    // window.location.href plutôt que window.open : compatible avec les navigateurs intégrés (TikTok, Instagram)
+    window.location.href = whatsappSendUrl(rawMessage);
 
     toast({
         title: "Redirection vers WhatsApp",
@@ -88,8 +102,9 @@ const Reservation = () => {
       {/* Hero Section */}
       <section className="relative pt-40 sm:pt-64 pb-28 sm:pb-40 overflow-hidden">
         <div className="absolute inset-0">
-          <img
-            src={interior4}
+          <ResponsiveImage
+            priority
+            photo={sitePhotos.reservation}
             alt="Intérieur du restaurant"
             className="w-full h-full object-cover"
           />
@@ -117,7 +132,7 @@ const Reservation = () => {
       {/* Booking Interface */}
       <section className="section-padding bg-secondary/30">
         <div className="container-custom">
-          <div className="grid lg:grid-cols-3 gap-8">
+          <div className="grid lg:grid-cols-3 gap-8 [&>*]:min-w-0">
             
             {/* Left Column: Selection Steps */}
             <div className="lg:col-span-2 space-y-8">
@@ -126,7 +141,7 @@ const Reservation = () => {
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="card-luxury p-6 sm:p-8 bg-card"
+                className="card-luxury p-4 sm:p-8 bg-card"
               >
                 <div className="flex items-center gap-4 mb-8">
                   <div className="w-10 h-10 rounded-full bg-foreground text-gold flex items-center justify-center font-serif text-xl font-bold">1</div>
@@ -135,13 +150,17 @@ const Reservation = () => {
 
                 <div className="flex flex-col xl:flex-row gap-8">
                   {/* Calendar */}
-                  <div className="flex-1">
+                  <div className="flex-1 min-w-0">
                     <Calendar
                       mode="single"
                       selected={date}
-                      onSelect={setDate}
+                      onSelect={selectDate}
                       locale={fr}
-                      className="rounded-xl border bg-background/50 p-4 w-full flex justify-center"
+                      fromDate={startOfToday()}
+                      disabled={isUnavailable}
+                      showOutsideDays={false}
+                      labels={{ labelPrevious: () => "Mois précédent", labelNext: () => "Mois suivant" }}
+                      className="rounded-xl border bg-background/50 p-2 sm:p-4 w-full flex justify-center"
                       classNames={{
                         head_cell: "text-muted-foreground w-10 font-normal text-[0.8rem]",
                         cell: "h-10 w-10 text-center text-sm p-0 relative [&:has([aria-selected])]:bg-accent first:[&:has([aria-selected])]:rounded-l-md last:[&:has([aria-selected])]:rounded-r-md focus-within:relative focus-within:z-20",
@@ -153,13 +172,19 @@ const Reservation = () => {
                   </div>
 
                   {/* Time Slots */}
-                  <div className="flex-1">
+                  <div className="flex-1 min-w-0">
                     <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-4">Créneaux Disponibles</h3>
+                    {date && (
+                      <p className="text-sm text-foreground mb-4">
+                        {dayLabel(date)} · {openingTimeOf(date)}
+                      </p>
+                    )}
                     <div className="grid grid-cols-3 gap-3">
                       {timeSlots.map((slot) => (
                         <button
                           key={slot}
                           type="button"
+                          aria-pressed={time === slot}
                           onClick={() => setTime(slot)}
                           className={`py-2 px-1 rounded-lg text-sm transition-all border ${
                             time === slot
@@ -172,7 +197,7 @@ const Reservation = () => {
                       ))}
                     </div>
                     {!date && (
-                        <p className="text-xs text-muted-foreground mt-4 italic">Veuillez sélectionner une date pour voir les disponibilités.</p>
+                        <p className="text-sm text-muted-foreground italic">Choisissez d'abord une date dans le calendrier.</p>
                     )}
                   </div>
                 </div>
@@ -183,7 +208,7 @@ const Reservation = () => {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.1 }}
-                className="card-luxury p-6 sm:p-8 bg-card"
+                className="card-luxury p-4 sm:p-8 bg-card"
               >
                  <div className="flex items-center gap-4 mb-8">
                   <div className="w-10 h-10 rounded-full bg-foreground text-gold flex items-center justify-center font-serif text-xl font-bold">2</div>
@@ -193,11 +218,12 @@ const Reservation = () => {
                 <form onSubmit={handleSubmit} className="space-y-6">
                   {/* Guests Selector */}
                   <div className="space-y-2">
-                    <label className="text-sm font-medium flex items-center gap-2">
-                        <Users size={16} className="text-gold" />
+                    <label htmlFor="reservation-guests" className="text-sm font-medium flex items-center gap-2">
+                        <Users size={16} className="text-gold" aria-hidden="true" />
                         Nombre de personnes
                     </label>
                     <select
+                        id="reservation-guests"
                         name="guests"
                         value={guests}
                         onChange={(e) => setGuests(e.target.value)}
@@ -214,8 +240,10 @@ const Reservation = () => {
 
                   <div className="grid sm:grid-cols-2 gap-6">
                     <div className="space-y-2">
-                        <label className="text-sm font-medium">Nom complet *</label>
+                        <label htmlFor="reservation-name" className="text-sm font-medium">Nom complet *</label>
                         <input
+                            id="reservation-name"
+                            autoComplete="name"
                             type="text"
                             name="name"
                             placeholder="Votre nom"
@@ -226,8 +254,11 @@ const Reservation = () => {
                         />
                     </div>
                     <div className="space-y-2">
-                        <label className="text-sm font-medium">Téléphone *</label>
+                        <label htmlFor="reservation-phone" className="text-sm font-medium">Téléphone *</label>
                         <input
+                            id="reservation-phone"
+                            autoComplete="tel-national"
+                            inputMode="numeric"
                             type="tel"
                             name="phone"
                             placeholder="Votre numéro"
@@ -255,7 +286,7 @@ const Reservation = () => {
                   
                   {/* Call Button */}
                   <a 
-                    href="tel:+213542552188" 
+                    href={`tel:${site.phone.tel}`}
                     className="w-full flex items-center justify-center gap-2 mt-3 py-3 rounded-md border-2 border-primary text-primary hover:bg-primary/5 transition-colors font-medium text-lg"
                   >
                     <Phone size={20} />
@@ -323,7 +354,7 @@ const Reservation = () => {
                     <div className="mt-8 pt-6 border-t border-border">
                         <div className="rounded-xl bg-secondary/50 p-4 border border-border/50">
                             <p className="text-xs text-muted-foreground leading-relaxed">
-                                <span className="font-bold text-foreground">Note:</span> Votre table sera réservée pendant 1h30. Merci d'arriver à l'heure.
+                                <span className="font-bold text-foreground">Note :</span> Votre table sera réservée pendant 1 h 30. Merci d'arriver à l'heure.
                             </p>
                         </div>
                     </div>

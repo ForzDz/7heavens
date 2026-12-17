@@ -2,7 +2,8 @@ import { motion } from "framer-motion";
 import { useInView } from "framer-motion";
 import { useRef } from "react";
 import { Link } from "react-router-dom";
-import reservationBg from "@/assets/reservation.webp";
+import { sitePhotos } from "virtual:photos";
+import ResponsiveImage from "./ResponsiveImage";
 
 const CTASection = () => {
   const ref = useRef(null);
@@ -12,8 +13,8 @@ const CTASection = () => {
     <section ref={ref} className="relative py-32 overflow-hidden">
       {/* Background */}
       <div className="absolute inset-0">
-        <img
-          src={reservationBg}
+        <ResponsiveImage
+          photo={sitePhotos.invitation}
           alt="Plat signature"
           className="w-full h-full object-cover"
         />

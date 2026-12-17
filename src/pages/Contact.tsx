@@ -4,7 +4,12 @@ import { MapPin, Phone, Mail, Clock, MessageCircle, Instagram, Facebook, CheckCi
 import { useToast } from "@/hooks/use-toast";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import interior3 from "@/assets/interior-3.webp";
+import { sitePhotos } from "virtual:photos";
+import ResponsiveImage from "@/components/ResponsiveImage";
+import TikTokIcon from "@/components/icons/TikTokIcon";
+import { site } from "@/config/site";
+import { whatsappSendUrl } from "@/lib/whatsapp";
+import MapEmbed from "@/components/MapEmbed";
 
 interface FormErrors {
   name?: string;
@@ -30,11 +35,12 @@ const Contact = () => {
         if (!value.trim()) return "Le nom est requis";
         if (value.trim().length < 2) return "Le nom doit contenir au moins 2 caractères";
         return undefined;
-      case "email":
+      case "email": {
         if (!value.trim()) return "L'email est requis";
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (!emailRegex.test(value)) return "Veuillez entrer un email valide";
         return undefined;
+      }
       case "subject":
         if (!value.trim()) return "Le sujet est requis";
         if (value.trim().length < 3) return "Le sujet doit contenir au moins 3 caractères";
@@ -104,21 +110,17 @@ const Contact = () => {
 
     // Créer le message formaté pour WhatsApp
     const whatsappMessage = `*NOUVEAU MESSAGE DE CONTACT - 7 HEAVENS*\n\n` +
-      `*Nom:* ${formData.name}\n` +
-      `*Email:* ${formData.email}\n` +
-      `*Sujet:* ${formData.subject}\n\n` +
+      `*Nom :* ${formData.name}\n` +
+      `*Email :* ${formData.email}\n` +
+      `*Sujet :* ${formData.subject}\n\n` +
       `--------------------------------\n` +
-      `*MESSAGE:*\n` +
+      `*MESSAGE :*\n` +
       `${formData.message}\n` +
       `--------------------------------\n\n` +
       `_Message envoyé depuis le site web_`;
 
-    const encodedMessage = encodeURIComponent(whatsappMessage);
-    const whatsappNumber = "213542552188";
-
     // Ouvrir WhatsApp avec le message pré-rempli
-    // Use window.location.href for better mobile compatibility
-    window.location.href = `https://api.whatsapp.com/send?phone=${whatsappNumber}&text=${encodedMessage}`;
+    window.location.href = whatsappSendUrl(whatsappMessage);
 
     toast({
       title: "Redirection vers WhatsApp",
@@ -135,30 +137,30 @@ const Contact = () => {
     {
       icon: MapPin,
       title: "Adresse",
-      content: "12 Rue Boudjellal Ahmed",
-      subtext: "Hai El Moudjahiddine, Oran, Algérie",
-      href: "https://www.google.com/maps/search/?api=1&query=7+Heavens+12+Rue+Boudjellal+Ahmed+Oran",
+      content: site.address.street,
+      subtext: `${site.address.district}, ${site.address.city}, ${site.address.country}`,
+      href: site.maps.searchUrl,
       target: "_blank"
     },
     {
       icon: Phone,
       title: "Téléphone",
-      content: "+213 54 25 52 188",
-      subtext: "Disponible à tous moments",
-      href: "tel:+213542552188"
+      content: site.phone.display,
+      subtext: "Joignable à tout moment",
+      href: `tel:${site.phone.tel}`
     },
     {
       icon: Mail,
       title: "Email",
-      content: "7.heaven.bistro@gmail.com",
-      subtext: "Réponse sous 24h",
-      href: "mailto:7.heaven.bistro@gmail.com"
+      content: site.email,
+      subtext: "Réponse sous 24 h",
+      href: `mailto:${site.email}`
     },
     {
       icon: Clock,
       title: "Horaires",
-      content: "12h00 - 23h00",
-      subtext: "Ouvert tous les jours",
+      content: site.hoursSummary.range,
+      subtext: site.hoursSummary.label,
       href: "/#horaires"
     },
   ];
@@ -170,8 +172,9 @@ const Contact = () => {
       {/* Hero Section */}
       <section className="relative pt-24 sm:pt-32 pb-16 sm:pb-20 text-primary-foreground">
         <div className="absolute inset-0">
-          <img
-            src={interior3}
+          <ResponsiveImage
+            priority
+            photo={sitePhotos.contact}
             alt="Intérieur du restaurant"
             className="w-full h-full object-cover"
           />
@@ -214,11 +217,11 @@ const Contact = () => {
               const CardContent = (
                 <div className="h-full">
                   <div className="w-14 h-14 rounded-full gold-gradient flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300">
-                    <info.icon size={24} className="text-foreground" />
+                    <info.icon size={24} className="text-foreground" aria-hidden="true" />
                   </div>
-                  <h3 className="font-serif text-lg font-semibold text-foreground mb-2">
+                  <h2 className="font-serif text-lg font-semibold text-foreground mb-2">
                     {info.title}
-                  </h3>
+                  </h2>
                   <p className="text-foreground font-medium">{info.content}</p>
                   <p className="text-muted-foreground text-sm mt-1">{info.subtext}</p>
                 </div>
@@ -269,7 +272,7 @@ const Contact = () => {
             </h2>
             <div className="flex justify-center gap-6">
               <a
-                href="https://www.instagram.com/7_heavens_restaurant/"
+                href={site.social.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-16 h-16 rounded-full border-2 border-gold/30 flex items-center justify-center text-gold hover:bg-gold hover:text-foreground transition-all duration-300 hover:scale-110 shadow-lg"
@@ -278,7 +281,7 @@ const Contact = () => {
                 <Instagram size={32} />
               </a>
               <a
-                href="https://www.facebook.com/profile.php?id=61558946881607"
+                href={site.social.facebook}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-16 h-16 rounded-full border-2 border-gold/30 flex items-center justify-center text-gold hover:bg-gold hover:text-foreground transition-all duration-300 hover:scale-110 shadow-lg"
@@ -287,21 +290,13 @@ const Contact = () => {
                 <Facebook size={32} />
               </a>
               <a
-                href="https://www.tiktok.com/@7.heavens.restaur?lang=fr"
+                href={site.social.tiktok}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-16 h-16 rounded-full border-2 border-gold/30 flex items-center justify-center text-gold hover:bg-gold hover:text-foreground transition-all duration-300 hover:scale-110 shadow-lg"
                 aria-label="TikTok"
               >
-                <svg
-                  width="32"
-                  height="32"
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
-                </svg>
+                <TikTokIcon size={32} />
               </a>
             </div>
           </motion.div>
@@ -324,16 +319,7 @@ const Contact = () => {
                 Nous Trouver
               </h2>
               <div className="rounded-2xl overflow-hidden shadow-lg h-[400px]">
-                <iframe
-                  src="https://maps.google.com/maps?q=7+Heavens+12+Rue+Boudjellal+Ahmed+Oran&t=&z=17&ie=UTF8&iwloc=&output=embed"
-                  width="100%"
-                  height="100%"
-                  style={{ border: 0 }}
-                  allowFullScreen
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  title="Localisation 7 Heavens Oran"
-                />
+                <MapEmbed />
               </div>
               <div className="space-y-4">
                 <p className="text-muted-foreground">
@@ -342,7 +328,7 @@ const Contact = () => {
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4">
                   <a
-                    href="https://www.google.com/maps/search/?api=1&query=7+Heavens+12+Rue+Boudjellal+Ahmed+Oran"
+                    href={site.maps.searchUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="btn-outline-gold text-center"
@@ -370,7 +356,7 @@ const Contact = () => {
                 </p>
                 <div className="flex items-center gap-2 text-sm text-muted-foreground bg-secondary/50 p-3 rounded-lg">
                   <MessageCircle size={18} className="text-[#25D366]" />
-                  <span>Votre message sera envoyé sur WhatsApp au numéro <strong className="text-foreground">+213 54 25 52 188</strong></span>
+                  <span>Votre message sera envoyé sur WhatsApp au numéro <strong className="text-foreground">{site.phone.display}</strong></span>
                 </div>
               </div>
               
@@ -525,7 +511,7 @@ const Contact = () => {
                 </button>
                 
                 <p className="text-xs text-muted-foreground text-center">
-                  En cliquant sur "Envoyer sur WhatsApp", vous serez redirigé vers WhatsApp avec votre message pré-rempli.
+                  En cliquant sur « Envoyer sur WhatsApp », vous serez redirigé vers WhatsApp avec votre message pré-rempli.
                 </p>
               </form>
             </motion.div>

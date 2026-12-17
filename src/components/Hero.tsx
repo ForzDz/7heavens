@@ -1,16 +1,18 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import restaurantInterior from "@/assets/restaurant-interior.webp";
+import { sitePhotos } from "virtual:photos";
 import ItalianFlagBar from "./ItalianFlagBar";
+import ResponsiveImage from "./ResponsiveImage";
 
 const Hero = () => {
   return (
-    <section className="relative h-screen min-h-[600px] sm:min-h-[700px] flex items-center justify-center overflow-hidden">
+    <section className="relative h-[100svh] min-h-[600px] sm:min-h-[700px] flex items-center justify-center overflow-hidden">
       {/* Background Image */}
       <div className="absolute inset-0">
-        <img
-          src={restaurantInterior}
-          alt="7 Heavens Restaurant Interior"
+        <ResponsiveImage
+          priority
+          photo={sitePhotos.accueil}
+          alt="Salle du restaurant 7 Heavens"
           className="w-full h-full object-cover"
         />
         <div className="hero-overlay absolute inset-0" />
@@ -18,25 +20,29 @@ const Hero = () => {
 
       {/* Content */}
       <div className="relative z-10 container-custom text-center px-4">
+        {/* Le titre est l'élément LCP de l'accueil (la photo plein écran n'est pas retenue par Chrome) :
+            il doit être visible dès le premier rendu. Pas d'opacité 0 sur ce conteneur ni sur le titre. */}
         <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.2 }}
+          initial={{ y: 40 }}
+          animate={{ y: 0 }}
+          transition={{ duration: 0.8 }}
           className="max-w-4xl mx-auto"
         >
           <motion.span
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ delay: 0.4 }}
+            transition={{ duration: 0.8 }}
             className="inline-block text-gold tracking-[0.2em] sm:tracking-[0.3em] uppercase text-xs sm:text-sm font-medium mb-4 sm:mb-6"
           >
             Bienvenue chez
           </motion.span>
           
+          {/* Glissement sans fondu : un texte qui apparaît en fondu n'est compté par Chrome (LCP)
+              qu'à la fin du fondu, soit 0,8 s de plus mesurées par PageSpeed. */}
           <motion.h1
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.5 }}
+            initial={{ y: 30 }}
+            animate={{ y: 0 }}
+            transition={{ duration: 0.8 }}
             className="font-serif text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-bold text-cream mb-4 sm:mb-6"
           >
             Cuisine Italienne{" "}

@@ -1,26 +1,27 @@
-# example netlify.toml
 [build]
   command = "npm run build"
-  functions = "netlify/functions"
   publish = "dist"
 
-## Redirect pour Single Page Application (React Router)
+# Single Page Application (React Router) : toutes les routes servent index.html.
+# Indispensable pour /menu, encodée dans le QR code imprimé du restaurant.
 [[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200
 
-## (optionnel) Désactive le cache agressif pour éviter de vieilles versions
+# En-têtes de sécurité simples, sur toutes les réponses (pas de CSP : décision de périmètre).
 [[headers]]
   for = "/*"
   [headers.values]
-    Cache-Control = "public, max-age=0, must-revalidate"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "DENY"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
 
-  ## (optional) Settings for Netlify Dev
-  ## https://github.com/netlify/cli/blob/main/docs/netlify-dev.md#project-detection
-  #[dev]
-  #  command = "yarn start" # Command to start your dev server
-  #  port = 3000 # Port that the dev server will be listening on
-  #  publish = "dist" # Folder with the static content for _redirect file
-
-  ## more info on configuring this file: https://ntl.fyi/file-based-build-config
+# Fichiers générés par Vite : leur nom contient un hash, ils ne changent jamais.
+# index.html et les routes gardent le défaut Netlify (max-age=0, must-revalidate) :
+# pas de Cache-Control sur /* car Netlify fusionnerait les deux règles.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
