@@ -37,7 +37,7 @@ export default defineConfig({
     siteHtmlPlaceholders(),
     seo({ site, pages, menu }),
     photos({ menuIds: menu.map(({ id }) => id), siteNames: [...sitePhotoNames], heroByRoute }),
-    preload({ lazyRoutes, fonts: ["inter-latin-wght-normal", "playfair-display-latin-wght-normal"] }),
+    preload({ lazyRoutes, fonts: ["inter-latin-wght-normal", "playfair-display-latin-wght-normal", "playfair-display-latin-wght-italic"] }),
   ],
   build: {
     minify: 'terser',

@@ -3,43 +3,45 @@
 @tailwind utilities;
 
 @layer base {
+  /* Palette : voir DESIGN.md §2. Noir chaud, ivoire, un seul doré. */
   :root {
-    --background: 0 0% 5%;
-    --foreground: 45 30% 96%;
+    --background: 30 14% 5%;
+    --foreground: 40 30% 93%;
 
-    --card: 0 0% 8%;
-    --card-foreground: 45 30% 96%;
+    --card: 30 10% 8%;
+    --card-foreground: 40 30% 93%;
 
-    --popover: 0 0% 8%;
-    --popover-foreground: 45 30% 96%;
+    --popover: 30 10% 8%;
+    --popover-foreground: 40 30% 93%;
 
-    --primary: 45 30% 96%;
-    --primary-foreground: 0 0% 8%;
+    --primary: 40 30% 93%;
+    --primary-foreground: 30 14% 5%;
 
-    --secondary: 0 0% 12%;
-    --secondary-foreground: 45 30% 96%;
+    --secondary: 30 8% 11%;
+    --secondary-foreground: 40 30% 93%;
 
-    --muted: 0 0% 15%;
-    --muted-foreground: 40 10% 60%;
+    --muted: 30 8% 14%;
+    --muted-foreground: 35 10% 64%;
 
-    --accent: 43 74% 49%;
-    --accent-foreground: 0 0% 8%;
+    --accent: 38 45% 60%;
+    --accent-foreground: 30 14% 5%;
 
-    --gold: 43 74% 49%;
-    --gold-light: 43 80% 65%;
-    --gold-dark: 43 70% 35%;
+    --gold: 38 45% 60%;
+    --gold-light: 38 50% 70%;
+    --gold-dark: 38 40% 45%;
 
-    --cream: 40 30% 96%;
-    --cream-dark: 40 20% 90%;
+    --cream: 40 30% 93%;
+    --cream-dark: 40 20% 86%;
 
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
 
-    --border: 0 0% 18%;
-    --input: 0 0% 18%;
-    --ring: 43 74% 49%;
+    --border: 30 8% 17%;
+    --input: 30 8% 17%;
+    --ring: 38 45% 60%;
 
-    --radius: 0.75rem;
+    --radius: 0.5rem;
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
@@ -94,7 +96,30 @@
   }
 
   .gold-text {
-    color: hsl(43, 74%, 49%);
+    color: hsl(var(--gold));
+  }
+
+  /* Direction « La carte du soir » (DESIGN.md §5) */
+  .eyebrow {
+    @apply text-xs font-medium uppercase tracking-[0.2em] text-gold;
+  }
+
+  .btn-primary,
+  .btn-secondary {
+    @apply inline-flex h-12 items-center justify-center gap-2 rounded-lg px-6 text-[15px] font-medium transition-colors duration-200;
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background;
+  }
+
+  .btn-primary {
+    @apply bg-gold text-background hover:bg-gold-light;
+  }
+
+  .btn-secondary {
+    @apply border border-cream/30 text-cream hover:border-gold hover:text-gold;
+  }
+
+  .price {
+    @apply shrink-0 whitespace-nowrap font-sans font-medium tabular-nums text-gold;
   }
 
   .section-padding {
